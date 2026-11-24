@@ -14,7 +14,7 @@ if not DATABASE_URL:
 
 engine = create_engine(DATABASE_URL)
 
-fabric = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):
     type_annotation_map = {

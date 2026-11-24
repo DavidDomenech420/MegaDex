@@ -1,7 +1,6 @@
 
 from typing import Any
 
-
 def extract_bilingual(entries: list[dict[str, Any]], value_key: str = "name") -> dict[str, str]:
     parsed: dict[str, str] = {}
     
@@ -33,3 +32,6 @@ def extract_game_flavor_text(entries: list[dict[str, Any]], game_pokeapi_slug: s
         return None
 
     return {lang: clean_text(text) for lang, text in localized.items()}
+
+def extract_id_from_url(url: str) -> int:
+    return int(url.rstrip("/").split("/")[-1])
