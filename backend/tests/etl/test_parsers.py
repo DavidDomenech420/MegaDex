@@ -8,28 +8,28 @@ from etl.parsers import (
 
 def test_extract_bilingual_returns_spanish_and_english():
     entries = [
-        {"language": {"name": "es"}, "name": "Pikachu"},
-        {"language": {"name": "en"}, "name": "Pikachu"},
+        {"language": {"name": "es"}, "name": "Lanzallamas"},
+        {"language": {"name": "en"}, "name": "FlameThrower"},
         {"language": {"name": "it"}, "name": "Pikachu"},
         {"language": {"name": "ja"}, "name": "ピカチュウ"},
     ]
 
     assert extract_bilingual(entries) == {
-        "es": "Pikachu",
-        "en": "Pikachu",
+        "es": "Lanzallamas",
+        "en": "FlameThrower",
     }
 
 
 def test_extract_bilingual_falls_back_to_english_when_spanish_is_missing():
     entries = [
-        {"language": {"name": "en"}, "name": "Pikachu"},
+        {"language": {"name": "en"}, "name": "FlameThrower"},
         {"language": {"name": "it"}, "name": "Pikachu"},
         {"language": {"name": "ja"}, "name": "ピカチュウ"},
     ]
 
     assert extract_bilingual(entries) == {
-        "es": "Pikachu",
-        "en": "Pikachu",
+        "es": "FlameThrower",
+        "en": "FlameThrower",
     }
 
 
