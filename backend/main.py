@@ -4,6 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from api.deps import get_db
+from api.v1.pokemon import router as pokemon_router
 
 app = FastAPI(title="MegaDex API", version="0.1.0")
 
@@ -14,6 +15,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+app.include_router(pokemon_router, prefix="/api/v1")
 
 @app.get("/health", tags=["System"])
 def check_health(db: Session = Depends(get_db)) -> dict[str, str]:

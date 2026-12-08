@@ -3,6 +3,7 @@ from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Un
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from db.database import Base
+from db.models.core import Type
 
 class PokemonSpecies(Base):
     __tablename__ = "pokemon_species"
@@ -74,6 +75,7 @@ class PokemonType(Base):
     
     # Relaciones
     pokemon: Mapped["Pokemon"] = relationship(back_populates="types")
+    type: Mapped["Type"] = relationship()
     
     # Restricciones
     __table_args__ = (
