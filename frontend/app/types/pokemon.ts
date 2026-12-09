@@ -1,0 +1,76 @@
+export type LocaleCode = 'es' | 'en'
+export type LocalizedMap = Record<string, string>
+
+export interface TypeRead {
+    id: number
+    slug: string
+    names: LocalizedMap
+}
+
+export interface PokemonListItem {
+    id: number
+    species_id: number
+    slug: string
+    names: LocalizedMap
+    regional_dex_number: number | null
+    sprite_url: string | null
+    types: TypeRead[]
+}
+
+export interface PaginatedPokemonResponse {
+    total: number
+    limit: number
+    offset: number
+    items: PokemonListItem[]
+}
+
+export interface PokemonStatsRead{
+    hp: number
+    attack: number
+    defense: number
+    special_attack: number
+    special_defense: number
+    speed: number
+}
+
+export interface EvolutionStepRead {
+    from_species_id: number
+    from_slug: string
+    from_names: LocalizedMap
+    to_species_id: number
+    to_slug: string
+    to_names: LocalizedMap
+    trigger: string
+    conditions: Record<string, unknown>
+}
+
+export interface TypeEffectivenessItem {
+    type: TypeRead
+    multiplier: number
+}
+
+export interface PokemonDetailResponse {
+    id: number
+    species_id: number
+    slug: string
+    names: LocalizedMap
+    is_legendary: boolean
+    is_mythical: boolean
+    height: number
+    weight: number
+    regional_dex_number: number | null
+    flavor_text: LocalizedMap | null
+    sprites: Record<string, string | null> | null
+    types: TypeRead[]
+    stats: PokemonStatsRead
+    defensive_matchups: TypeEffectivenessItem[]
+    evolutions: EvolutionStepRead[]
+}
+
+export interface PokemonListParams {
+    search?: string
+    type?: string
+    only_reg_dex?: boolean
+    limit?: number
+    offset?: number
+}
