@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
 
 class TypeRead(BaseModel):
@@ -21,3 +23,45 @@ class PaginatedPokemonResponse(BaseModel):
     limit: int
     offset: int
     items: list[PokemonListItem]
+
+class PokemonStatsRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    hp: int
+    attack: int
+    defense: int
+    special_attack: int
+    special_defense: int
+    speed: int
+
+class EvolutionStepRead(BaseModel):
+    from_species_id: int
+    from_slug: str
+    from_names: dict[str, str]
+    to_species_id: int
+    to_slug: str
+    to_names: dict[str, str]
+    trigger: str
+    conditions: dict[str, Any]
+    
+class TypeEffectivenessItem(BaseModel):
+    type: TypeRead
+    multiplier: float
+    
+
+class PokemonDetailResponse(BaseModel):
+    id: int
+    species_id: int
+    slug: str
+    names: dict[str, str]
+    is_legendary: bool
+    is_mythical: bool
+    height: float
+    weight: float
+    regional_dex_number: int | None
+    flavor_text: dict[str, str] | None
+    sprites: dict[str, str | None] | None
+    types: list[TypeRead]
+    stats: PokemonStatsRead
+    defensive_matchups: list[TypeEffectivenessItem]
+    evolutions: list[EvolutionStepRead]

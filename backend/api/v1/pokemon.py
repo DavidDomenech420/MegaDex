@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from repositories import pokemon_repo
-from schemas.pokemon import PaginatedPokemonResponse, PokemonListItem, TypeRead
+from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListItem, PokemonStatsRead, TypeEffectivenessItem, TypeRead
+from services.type_calculator import compute_defensive_type_advantatge
 
 
 router = APIRouter(prefix="/games/{game_slug}/pokemon", tags=["Pokemon"])
@@ -73,3 +74,92 @@ def list_pokemon(
         offset=offset,
         items=items
     )
+
+@router.get("/{pokemon_slug}", response_model=PokemonDetailResponse)
+def detail_pokemon(
+    game_slug: str, pokemon_slug: str, db: Session = Depends(get_db)
+)-> PokemonDetailResponse:
+    game = pokemon_repo.get_game_by_slug(db, game_slug)
+    if not game:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Game '{game_slug}' not found"
+        )
+    
+    pokemon = pokemon_repo.get_pokemon_detail_by_slug(db, game, pokemon_slug)
+    if not pokemon:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Pokemon '{pokemon_slug}' not found"
+        )
+    
+    generation_id = game.version_group.generation_id
+    # Filtramos y ordenamos los tipos de esta generacion
+    stats = next(
+        (s for s in pokemon.stats if s.generation_id == generation_id),
+        None
+    )
+    
+    game_data = next(
+        (gd for gd in pokemon.game_data if gd.game_id == game.id),
+        None
+    )
+    
+    type_context = sorted(
+        (pt for pt in pokemon.types if pt.generation_id == generation_id),
+        key=lambda pt: pt.slot
+    )
+    
+    all_types, factor_map = pokemon_repo.get_generation_types_and_efficacies(db, generation_id)
+    defending_types_ids = [pt.type_id for pt in type_context]
+    
+    raw_matchups = compute_defensive_type_advantatge(
+        all_types,
+        defending_types_ids,
+        factor_map
+    )
+    
+    defensive_matchups = [
+        TypeEffectivenessItem(
+            type=TypeRead.model_validate(attacking_type),
+            multiplier=multiplier
+        )
+        for attacking_type, multiplier in raw_matchups
+    ]
+    
+    
+    evolutions: list[EvolutionStepRead] = []
+    if pokemon.species.evolution_chain_id:
+        raw_evolutions = pokemon_repo.get_species_evolution_chain(db, pokemon.species.evolution_chain_id, generation_id)
+        evolutions = [
+            EvolutionStepRead(
+                from_species_id=ev.from_species_id,
+                from_slug=ev.from_species.slug,
+                from_names=ev.from_species.names,
+                to_species_id=ev.to_species_id,
+                to_slug=ev.to_species.slug,
+                to_names=ev.to_species.names,
+                trigger=ev.trigger,
+                conditions=ev.conditions
+            )
+            for ev in raw_evolutions
+        ]
+    
+    return PokemonDetailResponse(
+        id=pokemon.id,
+        species_id=pokemon.species_id,
+        slug=pokemon.slug,
+        names=pokemon.species.names,
+        is_legendary=pokemon.species.is_legendary,
+        is_mythical=pokemon.species.is_mythical,
+        height=pokemon.height,
+        weight=pokemon.weight,
+        regional_dex_number=game_data.regional_dex_number,
+        flavor_text=game_data.flavor_text,
+        sprites=game_data.sprites,
+        types=[TypeRead.model_validate(pt.type) for pt in type_context],
+        stats=PokemonStatsRead.model_validate(stats),
+        defensive_matchups=defensive_matchups,
+        evolutions=evolutions
+    )
+    

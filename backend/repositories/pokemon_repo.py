@@ -2,8 +2,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from db.models.core import Game, Type, VersionGroup
-from db.models.pokemon import Pokemon, PokemonGameData, PokemonSpecies, PokemonType
+from db.models.core import Game, Type, TypeEfficacy, VersionGroup
+from db.models.pokemon import Evolution, Pokemon, PokemonGameData, PokemonSpecies, PokemonType
 
 def get_game_by_slug(db: Session, game_slug: str) -> Game | None:
     query = (
@@ -68,3 +68,47 @@ def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, type
     
     pokemon = list(db.scalars(paginated_query).unique().all())
     return total, pokemon
+
+def get_pokemon_detail_by_slug(db: Session, game: Game, pokemon_slug: str) -> Pokemon | None:
+    query = select(Pokemon).options(
+        joinedload(Pokemon.species),
+        selectinload(Pokemon.game_data),
+        selectinload(Pokemon.types).joinedload(PokemonType.type)
+    ).where(
+        Pokemon.slug == pokemon_slug,
+        PokemonGameData.game_id == game.id
+    )
+    
+    return db.scalar(query)
+
+def get_generation_types_and_efficacies(db: Session, generation_id: int) -> tuple[list[Type], dict[tuple[int, int], int]]:
+    types_query = select(Type).where(
+        Type.introduced_generation_id <= generation_id
+    ).order_by(Type.id.asc())
+    
+    types = list(db.scalars(types_query).all())
+    
+    efficacies_query = select(TypeEfficacy).where(
+        TypeEfficacy.generation_id == generation_id
+    )
+    
+    efficacies = db.scalars(efficacies_query).all()
+    factor_map: dict[tuple[int, int], int] = {
+        (eff.attacking_type_id, eff.defending_type_id): eff.damage_factor
+        for eff in efficacies
+    }
+    return types, factor_map
+
+def get_species_evolution_chain(db: Session, evolution_chain_id: int, generation_id: int) -> list[Evolution]:
+    query = select(Evolution).join(
+        PokemonSpecies, 
+        Evolution.from_species_id == PokemonSpecies.id
+    ).options(
+        joinedload(Evolution.from_species),
+        selectinload(Evolution.to_species)
+    ).where(
+        Evolution.min_generation_id <= generation_id,
+        PokemonSpecies.evolution_chain_id == evolution_chain_id
+    )
+    
+    return db.scalars(query)
