@@ -145,6 +145,12 @@ def detail_pokemon(
             for ev in raw_evolutions
         ]
     
+    if not stats:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Stats from '{pokemon_slug}' not found"
+        )
+    
     return PokemonDetailResponse(
         id=pokemon.id,
         species_id=pokemon.species_id,
