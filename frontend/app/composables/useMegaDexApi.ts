@@ -1,5 +1,5 @@
 import type { MaybeRefOrGetter } from "vue";
-import type { PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams } from "~/types/pokemon";
+import type { TypeRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams } from "~/types/pokemon";
 
 export function useMegaDexApi() {
     const config = useRuntimeConfig()
@@ -21,5 +21,11 @@ export function useMegaDexApi() {
         )
     }
 
-    return {usePokemonsList, usePokemonDetail}
+    function useTypeList() {
+        return useFetch<TypeRead[]>(
+            () => `${config.public.apiBase}/games/${store.currentGameSlug}/types`
+        )
+    }
+
+    return {usePokemonsList, usePokemonDetail, useTypeList}
 }

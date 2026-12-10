@@ -15,6 +15,7 @@ export interface PokemonListItem {
     regional_dex_number: number | null
     sprite_url: string | null
     types: TypeRead[]
+    stats: PokemonStatsRead
 }
 
 export interface PaginatedPokemonResponse {

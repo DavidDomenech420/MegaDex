@@ -7,7 +7,7 @@ from schemas.pokemon import TypeRead
 
 router = APIRouter(prefix="/games/{game_slug}", tags=["Games"])
 
-@router.get("/types", response_model=TypeRead)
+@router.get("/types", response_model=list[TypeRead])
 def list_game_types(
     game_slug: str,
     db: Session = Depends(get_db)

@@ -38,13 +38,13 @@ const displayName = computed(() => {
     </div>
 
     <!-- Contenedor de imagen con tamaño fijo para evitar saltos de layout (CLS) -->
-    <div class="w-24 h-24 my-2 flex items-center justify-center rounded-lg bg-[#182039]/60">
+    <div class="w-34 h-34 my-2 flex items-center justify-center rounded-lg bg-[#182039]/60">
       <img
         v-if="props.pokemon.sprite_url"
         :src="props.pokemon.sprite_url"
         :alt="displayName"
         loading="lazy"
-        class="w-20 h-20 object-contain [image-rendering:pixelated] group-hover:scale-110 transition-transform duration-200"
+        class="w-60 h-60 object-contain [image-rendering:pixelated] group-hover:scale-110 transition-transform duration-200"
       />
       <!-- Fallback visual si algún registro no tuviera imagen -->
       <span v-else class="text-slate-500 text-xs">N/A</span>
@@ -61,6 +61,11 @@ const displayName = computed(() => {
         v-for="type in props.pokemon.types"
         :key="type.id"
         :type="type"
+      />
+    </div>
+    <div class="flex w-full flex-wrap justify-center gap-1.5 mt-auto">
+      <StatsChart
+        :stats="props.pokemon.stats"
       />
     </div>
   </NuxtLink>

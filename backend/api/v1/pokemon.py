@@ -52,6 +52,17 @@ def list_pokemon(
             key=lambda pt: pt.slot
         )
         
+        stats = next(
+            (s for s in pokemon.stats if s.generation_id == generation_id),
+            None
+        )
+        
+        if not stats:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Stats from '{pokemon.slug}' not found"
+            )
+        
         items.append(
             PokemonListItem(
                 id=pokemon.id,
@@ -64,7 +75,8 @@ def list_pokemon(
                     if game_data and game_data.sprites
                     else None
                 ),
-                types=[TypeRead.model_validate(pt.type) for pt in type_context]
+                types=[TypeRead.model_validate(pt.type) for pt in type_context],
+                stats=PokemonStatsRead.model_validate(stats)
             )
         )
     

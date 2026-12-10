@@ -1,24 +1,5 @@
 <script setup lang="ts">
 import type { TypeRead } from '~/types/pokemon'
-const GEN3_TYPES: TypeRead[] = [
-  { id: 1, slug: 'normal', names: { es: 'Normal', en: 'Normal' } },
-  { id: 2, slug: 'fighting', names: { es: 'Lucha', en: 'Fighting' } },
-  { id: 3, slug: 'flying', names: { es: 'Volador', en: 'Flying' } },
-  { id: 4, slug: 'poison', names: { es: 'Veneno', en: 'Poison' } },
-  { id: 5, slug: 'ground', names: { es: 'Tierra', en: 'Ground' } },
-  { id: 6, slug: 'rock', names: { es: 'Roca', en: 'Rock' } },
-  { id: 7, slug: 'bug', names: { es: 'Bicho', en: 'Bug' } },
-  { id: 8, slug: 'ghost', names: { es: 'Fantasma', en: 'Ghost' } },
-  { id: 9, slug: 'steel', names: { es: 'Acero', en: 'Steel' } },
-  { id: 10, slug: 'fire', names: { es: 'Fuego', en: 'Fire' } },
-  { id: 11, slug: 'water', names: { es: 'Agua', en: 'Water' } },
-  { id: 12, slug: 'grass', names: { es: 'Planta', en: 'Grass' } },
-  { id: 13, slug: 'electric', names: { es: 'Eléctrico', en: 'Electric' } },
-  { id: 14, slug: 'psychic', names: { es: 'Psíquico', en: 'Psychic' } },
-  { id: 15, slug: 'ice', names: { es: 'Hielo', en: 'Ice' } },
-  { id: 16, slug: 'dragon', names: { es: 'Dragón', en: 'Dragon' } },
-  { id: 17, slug: 'dark', names: { es: 'Siniestro', en: 'Dark' } },
-]
 
 import PokemonCard from '~/components/PokemonCard.vue'
 
@@ -55,8 +36,11 @@ const queryParams = computed(() => ({
 }))
 
 // 5. Llamada reactiva al backend
-const { usePokemonsList } = useMegaDexApi()
+const { usePokemonsList, useTypeList } = useMegaDexApi()
 const { data, pending, error } = await usePokemonsList(queryParams)
+
+const {data: types_data} = await useTypeList()
+
 
 // 6. Cálculos derivados para la paginación
 const totalPages = computed(() => {
@@ -102,24 +86,24 @@ function resetFilters() {
       </div>
 
       <!-- Botonera de categorías (puedes iterar tus 17 tipos con v-for) -->
-      <div class="flex flex-wrap gap-2">
+      <div v-if="types_data" class="flex flex-wrap gap-2">
         <button
-            v-for="t in GEN3_TYPES"
-            :key="t.id"
-            type="button"
-            class="rounded-full transition-all duration-150 focus:outline-none"
-            :class="[
+          v-for="t in types_data"
+          :key="t.id"
+          type="button"
+          class="rounded-full transition-all duration-150 focus:outline-none"
+          :class="[
             selectedType === t.slug
-                ? 'ring-2 ring-[#FFD700] scale-105 opacity-100'
-                : selectedType !== null
+              ? 'ring-2 ring-[#FFD700] scale-105 opacity-100'
+              : selectedType !== null
                 ? 'opacity-45 hover:opacity-90'
                 : 'opacity-90 hover:opacity-100 hover:scale-105'
-            ]"
-            @click="toggleType(t.slug)"
+          ]"
+          @click="toggleType(t.slug)"
         >
-            <TypeBadge :type="t" />
+          <TypeBadge :type="t" />
         </button>
-        </div>
+      </div>
     </div>
 
     <!-- Contador de resultados -->
@@ -134,6 +118,34 @@ function resetFilters() {
         Limpiar filtros
       </button>
     </div>
+
+    <!-- Controles de paginación -->
+    <nav
+      v-if="data && totalPages > 1"
+      class="mt-8 mb-8 flex items-center justify-center gap-4"
+    >
+      <button
+        type="button"
+        :disabled="currentPage <= 1"
+        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
+        @click="currentPage--"
+      >
+        Anterior
+      </button>
+
+      <span class="text-sm font-mono">
+        Página {{ currentPage }} de {{ totalPages }}
+      </span>
+
+      <button
+        type="button"
+        :disabled="currentPage >= totalPages"
+        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
+        @click="currentPage++"
+      >
+        Siguiente
+      </button>
+    </nav>
 
     <!-- Estados de carga, error, vacío y cuadrícula -->
     <div v-if="pending && !data" class="text-center py-16 text-slate-400">
@@ -156,7 +168,7 @@ function resetFilters() {
 
     <div
       v-else-if="data"
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-4"
+      class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
     >
       <PokemonCard
         v-for="pokemon in data.items"

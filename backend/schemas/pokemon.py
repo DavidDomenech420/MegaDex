@@ -17,6 +17,7 @@ class PokemonListItem(BaseModel):
     regional_dex_number: int | None
     sprite_url: str | None
     types: list[TypeRead]
+    stats: PokemonStatsRead
 
 class PaginatedPokemonResponse(BaseModel):
     total: int
