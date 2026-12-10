@@ -168,4 +168,4 @@ def detail_pokemon(
         defensive_matchups=defensive_matchups,
         evolutions=evolutions
     )
-    
+
