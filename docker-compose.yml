@@ -1,24 +1,56 @@
-
 services:
-  # 1. EL ALMACÉN (Base de datos con PostGIS)
   db:
-    image: postgis/postgis:16-3.4-alpine
-    restart: always
-    ports: 
-      - "5433:5432"
+    image: postgres:16-alpine
+    container_name: megadex-db
+    restart: unless-stopped
     environment:
-      # Portainer inyectará estos valores desde su interfaz web
-      POSTGRES_USER: "megadex_user"
-      POSTGRES_PASSWORD: "megadex_pass"
-      POSTGRES_DB: "megadex_dev"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - postgres_data_megadex:/var/lib/postgresql/data
-    #networks:
-    #  - proxy-net
-      
-volumes:
-  postgres_data_megadex:
+      - megadex_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-#networks:
-#  proxy-net:
-#    external: true
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: megadex-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    networks:
+      - internal
+      - proxy-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: megadex-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE}
+    networks:
+      - internal
+      - proxy-net
+
+volumes:
+  megadex_pgdata:
+
+networks:
+  internal:
+  proxy-net:
+    external: true

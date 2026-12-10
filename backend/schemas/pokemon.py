@@ -8,6 +8,17 @@ class TypeRead(BaseModel):
     id: int
     slug: str
     names: dict[str, str]
+    
+class PokemonStatsRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    hp: int
+    attack: int
+    defense: int
+    special_attack: int
+    special_defense: int
+    speed: int
+
 
 class PokemonListItem(BaseModel):
     id: int
@@ -25,15 +36,6 @@ class PaginatedPokemonResponse(BaseModel):
     offset: int
     items: list[PokemonListItem]
 
-class PokemonStatsRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    
-    hp: int
-    attack: int
-    defense: int
-    special_attack: int
-    special_defense: int
-    speed: int
 
 class EvolutionStepRead(BaseModel):
     from_species_id: int
