@@ -1,9 +1,21 @@
 
-from sqlalchemy import func, select
+from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from db.models.core import Game, Type, TypeEfficacy, VersionGroup
-from db.models.pokemon import Evolution, Pokemon, PokemonGameData, PokemonSpecies, PokemonType
+from db.models.core import Game, Generation, Type, TypeEfficacy, VersionGroup
+from db.models.pokemon import Evolution, Pokemon, PokemonGameData, PokemonSpecies, PokemonStats, PokemonType
+
+def list_games(db: Session) -> list[Game]:
+    query = (
+        select(Game)
+        .join(Game.version_group)
+        .join(VersionGroup.generation)
+        .options(
+            joinedload(Game.version_group).joinedload(VersionGroup.generation)
+        ).order_by(Generation.id.asc(), Game.id.asc())
+    )
+    
+    return list(db.scalars(query).all())
 
 def get_game_by_slug(db: Session, game_slug: str) -> Game | None:
     query = (
@@ -14,7 +26,7 @@ def get_game_by_slug(db: Session, game_slug: str) -> Game | None:
     
     return db.scalar(query)
 
-def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, type_slug: str | None = None, only_reg_dex: bool = False, limit: int = 24, offset: int = 0) -> tuple[int, list[Pokemon]]:
+def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, types: list[str] | None = None, only_reg_dex: bool = False, sort_by: str = "dex_number", order: str = "asc", limit: int = 24, offset: int = 0) -> tuple[int, list[Pokemon]]:
     generation_id = game.version_group.generation_id
     
     # Consultamos uniendo Pokemon, PokemonSpecies y PokemonGameData
@@ -24,6 +36,7 @@ def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, type
         .join(
             PokemonGameData, (PokemonGameData.pokemon_id == Pokemon.id) & (PokemonGameData.game_id == game.id)
         )
+        .join(PokemonStats, (PokemonStats.generation_id == generation_id) & (PokemonStats.pokemon_id == Pokemon.id))
         .where(Pokemon.is_default.is_(True))
     )
     
@@ -37,20 +50,38 @@ def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, type
         )
     
     # Filtro por relacion M:N
-    if type_slug:
-        query = query.where(
-            Pokemon.types.any(
-                (PokemonType.generation_id == generation_id)
-                & (PokemonType.type.has(Type.slug == type_slug))
+    if types:
+        for type_slug in set(types):
+            query = query.where(
+                Pokemon.types.any(
+                    (PokemonType.generation_id == generation_id)
+                    & (PokemonType.type.has(Type.slug == type_slug))
+                )
             )
-        )
     
     # Ordenacion si estamos mirando solo al dex regional o la nacional
+    dex_number = (
+        PokemonGameData.regional_dex_number
+        if only_reg_dex else Pokemon.species_id
+    )
+    
+    SORT_COLUMN_MAP = {
+        "dex_number": dex_number,
+        "hp": PokemonStats.hp,
+        "attack": PokemonStats.attack,
+        "defense": PokemonStats.defense,
+        "special_attack": PokemonStats.special_attack,
+        "special_defense": PokemonStats.special_defense,
+        "speed": PokemonStats.speed,
+    }
+    
     if only_reg_dex:
         query = query.where(PokemonGameData.regional_dex_number.is_not(None))
-        query = query.order_by(PokemonGameData.regional_dex_number.asc())
-    else:
-        query = query.order_by(PokemonSpecies.id.asc())
+    
+    target_col = SORT_COLUMN_MAP[sort_by]
+    primary_order = desc(target_col) if order == "desc" else asc(target_col)
+    
+    query = query.order_by(primary_order, Pokemon.species_id)
         
     # Contamos el total de items para poder saber cuantas paginas hacer
     count_query = select(func.count()).select_from(query.subquery())

@@ -1,6 +1,9 @@
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
+
+PokemonSortField = Literal["dex_number", "hp", "attack", "defense", "special_attack", "special_defense", "speed"]
+SortOrder = Literal["asc", "desc"]
 
 class TypeRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -8,6 +11,16 @@ class TypeRead(BaseModel):
     id: int
     slug: str
     names: dict[str, str]
+
+class GameRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    slug: str
+    names: dict[str, str]
+    cover_url: str | None
+    generation_id: int
+    generation_names: dict[str, str]
     
 class PokemonStatsRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

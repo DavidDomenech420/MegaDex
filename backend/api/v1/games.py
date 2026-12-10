@@ -1,13 +1,29 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from repositories import pokemon_repo
-from schemas.pokemon import TypeRead
+from schemas.pokemon import GameRead, TypeRead
 
-router = APIRouter(prefix="/games/{game_slug}", tags=["Games"])
+router = APIRouter(prefix="/games", tags=["Games"])
 
-@router.get("/types", response_model=list[TypeRead])
+@router.get("", response_model=list[GameRead])
+def list_games(db: Session = Depends(get_db)) -> list[GameRead]:
+    games = pokemon_repo.list_games(db)
+    
+    return [
+        GameRead(
+            id=game.id,
+            slug=game.slug,
+            names=game.names,
+            cover_url=game.cover_url,
+            generation_id=game.version_group.generation_id,
+            generation_names=game.version_group.generation.names
+        )
+        for game in games
+    ]
+
+@router.get("/{game_slug}/types", response_model=list[TypeRead])
 def list_game_types(
     game_slug: str,
     db: Session = Depends(get_db)

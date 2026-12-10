@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from repositories import pokemon_repo
-from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListItem, PokemonStatsRead, TypeEffectivenessItem, TypeRead
+from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListItem, PokemonSortField, PokemonStatsRead, SortOrder, TypeEffectivenessItem, TypeRead
 from services.type_calculator import compute_defensive_type_advantatge
 
 
@@ -14,8 +14,10 @@ router = APIRouter(prefix="/games/{game_slug}/pokemon", tags=["Pokemon"])
 def list_pokemon(
     game_slug: str, 
     search: str | None = Query(default=None, min_length=1, description="Buscar por nombre o slug"),
-    type: str | None = Query(default=None, description="Filtrar por slug de tipo"),
+    types: list[str] | None = Query(default=None, description="Filtrar por slug de tipo"),
     only_reg_dex: bool = Query(default=False, description="Solo pokedex regional"),
+    sort_by: PokemonSortField = "dex_number",
+    order: SortOrder = "asc",
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db)
@@ -31,8 +33,10 @@ def list_pokemon(
         db,
         game,
         search,
-        type,
+        types,
         only_reg_dex,
+        sort_by,
+        order,
         limit,
         offset
     )
