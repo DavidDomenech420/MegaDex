@@ -45,7 +45,7 @@ services:
     depends_on:
       - backend
     environment:
-      NUXT_PUBLIC_API_BASE: https://api-megadex.duckdns.org
+      NUXT_PUBLIC_API_BASE: https://api-megadex.duckdns.org/api/v1
       VIRTUAL_HOST: megadex.duckdns.org
       LETSENCRYPT_HOST: megadex.duckdns.org
       LETSENCRYPT_EMAIL: tuemail@dominio.com
