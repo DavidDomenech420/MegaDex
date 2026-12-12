@@ -121,6 +121,7 @@ function resetFilters() {
           class="w-full md:w-96 px-4 py-2 rounded-xl bg-[#182039] text-white border border-slate-600 focus:border-[#FFD700] focus:outline-none"
         />
 
+        <!-- Select de Orden -->
         <div class="flex items-center gap-2">
           <label for="pokedex-sort" class="text-xs font-medium text-white-900">
             {{ gameStore.locale === 'es' ? 'Ordenar por:' : 'Sort by:' }}
@@ -144,7 +145,7 @@ function resetFilters() {
             type="button"
             :aria-label="sortOrder === 'asc' ? 'Orden ascendente' : 'Orden descendente'"
             :title="sortOrder === 'asc' ? 'Ascendente (A-Z / 1-9)' : 'Descendente (Z-A / 9-1)'"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-500 text-sm font-bold text-yellow-500 shadow-sm transition hover:border-indigo-400 hover:text-indigo-600"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-500 bg-[#182039] text-sm font-bold text-yellow-500 shadow-sm transition hover:border-indigo-400 hover:text-indigo-600"
             @click="toggleSortOrder"
           >
             {{ sortOrder === 'asc' ? '↑' : '↓' }}
