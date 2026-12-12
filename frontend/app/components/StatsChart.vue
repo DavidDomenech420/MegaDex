@@ -4,11 +4,11 @@ import type { PokemonStatsRead } from '~/types/pokemon'
 const props = defineProps<{
   stats: PokemonStatsRead
 }>()
+const gameStore = useGameStore()
 
-const { locale } = useI18n()
 
 const statRows = computed(() => {
-  const isEs = locale.value === 'es'
+  const isEs = gameStore.locale === 'es'
   return [
     { key: 'hp', label: isEs ? 'PS' : 'HP', value: props.stats.hp },
     { key: 'attack', label: isEs ? 'Ataque' : 'Attack', value: props.stats.attack },

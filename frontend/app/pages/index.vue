@@ -1,209 +1,100 @@
 <script setup lang="ts">
-import type { TypeRead } from '~/types/pokemon'
+import { useGameStore } from '~/stores/gameContext'
+import type { GameRead } from '~/types/game'
 
-import PokemonCard from '~/components/PokemonCard.vue'
+const gameStore = useGameStore()
+const { getGames } = useMegaDexApi()
 
-// 1. Estado reactivo de los filtros y la página actual
-const searchInput = ref('')           // Lo que el usuario teclea en tiempo real
-const debouncedSearch = ref('')       // Lo que realmente se envía a la API (tras 300ms)
-const selectedType = ref<string | null>(null)
-const onlyRegionalDex = ref(true)
-const currentPage = ref(1)
-const pageSize = 12
 
-// 2. Debounce manual limpio: evita lanzar 1 petición HTTP por cada letra pulsada
-let debounceTimer: ReturnType<typeof setTimeout> | undefined
-watch(searchInput, (newVal) => {
-  clearTimeout(debounceTimer)
-  debounceTimer = setTimeout(() => {
-    debouncedSearch.value = newVal.trim()
-    currentPage.value = 1 // Al cambiar búsqueda, volvemos a la página 1
-  }, 300)
+const failedCovers = ref<Record<string, boolean>>({})
+
+// Carga compatible con SSR: rellena Pinia si aún está vacío
+await useAsyncData('games-catalog', async () => {
+  if (gameStore.games.length === 0) {
+    const list = await getGames()
+    gameStore.setGames(list)
+  }
+  return gameStore.games
 })
 
-// 3. Si cambia el filtro de categoría o el interruptor local, reseteamos a página 1
-watch([selectedType, onlyRegionalDex], () => {
-  currentPage.value = 1
+// Filtra por el buscador y agrupa por década manteniendo el orden
+const gamesByGeneration = computed(() => {
+  const groups = new Map<
+    number,
+    { generation_id: number; generation_name: string; items: GameRead[] }
+  >()
+
+  for (const game of gameStore.games) {
+    if (!groups.has(game.generation_id)) {
+      groups.set(game.generation_id, {
+        generation_id: game.generation_id,
+        generation_name: gameStore.localize(game.generation_names, gameStore.locale, `Generation ${game.generation_id}`),
+        items: [],
+      })
+    }
+    groups.get(game.generation_id)!.items.push(game)
+  }
+
+  return Array.from(groups.values())
 })
 
-// 4. Objeto computado de query params: Nuxt relanza useFetch cuando cualquiera cambia
-const queryParams = computed(() => ({
-  search: debouncedSearch.value || undefined,
-  type: selectedType.value || undefined,
-  only_reg_dex: onlyRegionalDex.value,
-  limit: pageSize,
-  offset: (currentPage.value - 1) * pageSize,
-}))
-
-// 5. Llamada reactiva al backend
-const { usePokemonsList, useTypeList } = useMegaDexApi()
-const { data, pending, error } = await usePokemonsList(queryParams)
-
-const {data: types_data} = await useTypeList()
-
-
-// 6. Cálculos derivados para la paginación
-const totalPages = computed(() => {
-  if (!data.value) return 1
-  return Math.max(1, Math.ceil(data.value.total / pageSize))
-})
-
-function toggleType(slug: string) {
-  selectedType.value = selectedType.value === slug ? null : slug
-}
-
-function resetFilters() {
-  searchInput.value = ''
-  debouncedSearch.value = ''
-  selectedType.value = null
-  onlyRegionalDex.value = false
-  currentPage.value = 1
+function markCoverError(slug: string) {
+  failedCovers.value[slug] = true
 }
 </script>
 
 <template>
-  <section class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Barra superior de filtros -->
-    <div class="bg-[#253259] p-4 rounded-2xl border border-slate-700/60 mb-6 space-y-4">
-      <div class="flex flex-col md:flex-row gap-4 justify-between">
-        <!-- Input de búsqueda -->
-        <input
-          v-model="searchInput"
-          type="search"
-          placeholder="Buscar por nombre o número..."
-          class="w-full md:w-96 px-4 py-2 rounded-xl bg-[#182039] text-white border border-slate-600 focus:border-[#FFD700] focus:outline-none"
-        />
+  <div class="mx-auto max-w-6xl space-y-8 px-4 py-8">
+    <!-- Cabecera y buscador -->
+    <header class="space-y-4 text-center">
+      <h1 class="text-3xl font-bold tracking-tight">
+        {{ gameStore.locale === 'es' ? 'Elige una Juego' : 'Choose Game' }}
+      </h1>
+    </header>
 
-        <!-- Interruptor Catálogo Local vs. Global -->
-        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium">
-          <input
-            v-model="onlyRegionalDex"
-            type="checkbox"
-            class="w-4 h-4 accent-[#FF4D4D] rounded"
-          />
-          <span>Solo Pokedex Regional</span>
-        </label>
-      </div>
+    <!-- Estado vacío si no hay resultados -->
+    <p v-if="gamesByGeneration.length === 0" class="text-center text-slate-500">
+      {{ gameStore.locale === 'es' ? 'No se encontraron juegos.' : 'Games Not Found' }}
+    </p>
 
-      <!-- Botonera de categorías (puedes iterar tus 17 tipos con v-for) -->
-      <div v-if="types_data" class="flex flex-wrap gap-2">
-        <button
-          v-for="t in types_data"
-          :key="t.id"
-          type="button"
-          class="rounded-full transition-all duration-150 focus:outline-none"
-          :class="[
-            selectedType === t.slug
-              ? 'ring-2 ring-[#FFD700] scale-105 opacity-100'
-              : selectedType !== null
-                ? 'opacity-45 hover:opacity-90'
-                : 'opacity-90 hover:opacity-100 hover:scale-105'
-          ]"
-          @click="toggleType(t.slug)"
+    <!-- Bloques por década -->
+    <section
+      v-for="group in gamesByGeneration"
+      :key="group.generation_id"
+      class="space-y-4"
+    >
+      <h2 class="border-b border-slate-200 pb-2 text-xl font-semibold text-white-800">
+        {{ group.generation_name }}
+      </h2>
+
+      <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4">
+        <NuxtLink
+          v-for="game in group.items"
+          :key="game.id"
+          :to="`/${game.slug}`"
+          class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-400 hover:shadow-md"
         >
-          <TypeBadge :type="t" />
-        </button>
+          <!-- Contenedor de portada con fallback si falta el archivo -->
+          <div class="flex aspect-[3/4] w-full items-center justify-center bg-slate-100 p-3">
+            <img
+              v-if="!failedCovers[game.slug]"
+              :src="`/posters/${game.slug}.png`"
+              :alt="game.names[gameStore.locale] || game.names.es"
+              class="h-full w-full object-contain transition group-hover:scale-105"
+              @error="markCoverError(game.slug)"
+            />
+            <span v-else class="text-center text-sm font-semibold text-slate-400">
+              {{ gameStore.localize(game.names, gameStore.locale, game.slug) }}
+            </span>
+          </div>
+
+          <div class="p-3 text-center">
+            <p class="font-semibold text-slate-800 group-hover:text-indigo-600">
+              {{ gameStore.localize(game.names, gameStore.locale, game.slug) }}
+            </p>
+          </div>
+        </NuxtLink>
       </div>
-    </div>
-
-    <!-- Contador de resultados -->
-    <div v-if="data" class="flex justify-between items-center text-sm text-slate-300 mb-4">
-      <span>Mostrando {{ data.items.length }} de {{ data.total }} resultados</span>
-      <button
-        v-if="debouncedSearch || selectedType || onlyRegionalDex"
-        type="button"
-        class="text-[#FFD700] hover:underline"
-        @click="resetFilters"
-      >
-        Limpiar filtros
-      </button>
-    </div>
-
-    <!-- Controles de paginación -->
-    <nav
-      v-if="data && totalPages > 1"
-      class="mt-8 mb-8 flex items-center justify-center gap-4"
-    >
-      <button
-        type="button"
-        :disabled="currentPage <= 1"
-        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
-        @click="currentPage--"
-      >
-        Anterior
-      </button>
-
-      <span class="text-sm font-mono">
-        Página {{ currentPage }} de {{ totalPages }}
-      </span>
-
-      <button
-        type="button"
-        :disabled="currentPage >= totalPages"
-        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
-        @click="currentPage++"
-      >
-        Siguiente
-      </button>
-    </nav>
-
-    <!-- Estados de carga, error, vacío y cuadrícula -->
-    <div v-if="pending && !data" class="text-center py-16 text-slate-400">
-      Cargando catálogo...
-    </div>
-
-    <div v-else-if="error" class="p-6 rounded-xl bg-red-950/50 border border-[#FF4D4D] text-center">
-      No se pudo conectar con el servidor.
-    </div>
-
-    <div
-      v-else-if="data && data.items.length === 0"
-      class="text-center py-16 bg-[#253259]/40 rounded-2xl border border-slate-700"
-    >
-      <p class="text-lg font-semibold mb-2">No hay resultados con esos filtros</p>
-      <button type="button" class="text-[#FFD700] underline" @click="resetFilters">
-        Restablecer búsqueda
-      </button>
-    </div>
-
-    <div
-      v-else-if="data"
-      class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-    >
-      <PokemonCard
-        v-for="pokemon in data.items"
-        :key="pokemon.id"
-        :pokemon="pokemon"
-        :showRegionalNumber="onlyRegionalDex"
-      />
-    </div>
-
-    <!-- Controles de paginación -->
-    <nav
-      v-if="data && totalPages > 1"
-      class="mt-8 flex items-center justify-center gap-4"
-    >
-      <button
-        type="button"
-        :disabled="currentPage <= 1"
-        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
-        @click="currentPage--"
-      >
-        Anterior
-      </button>
-
-      <span class="text-sm font-mono">
-        Página {{ currentPage }} de {{ totalPages }}
-      </span>
-
-      <button
-        type="button"
-        :disabled="currentPage >= totalPages"
-        class="px-4 py-2 rounded-lg bg-[#253259] disabled:opacity-40 hover:border-[#FFD700] border border-slate-700"
-        @click="currentPage++"
-      >
-        Siguiente
-      </button>
-    </nav>
-  </section>
+    </section>
+  </div>
 </template>

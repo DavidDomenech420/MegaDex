@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PokemonListItem } from '~/types/pokemon'
 import TypeBadge from './TypeBadge.vue';
+import { useGameStore } from '~/stores/gameContext.ts';
 
 // 1. Recibimos el objeto completo de la tarjeta y un booleano opcional
 const props = defineProps<{
@@ -8,8 +9,7 @@ const props = defineProps<{
   showRegionalNumber?: boolean
 }>()
 
-const { locale } = useI18n()
-const gameStore = useGameContextStore()
+const gameStore = useGameStore()
 
 // 2. Formateamos el número de pokedex a 3 dígitos (ej. 25 -> "#025")
 const formattedNumber = computed(() => {
@@ -22,14 +22,14 @@ const formattedNumber = computed(() => {
 
 // 3. Resolvemos el nombre según el idioma activo ('es' o 'en')
 const displayName = computed(() => {
-    return gameStore.localize(props.pokemon.names, locale.value, props.pokemon.slug)
+    return gameStore.localize(props.pokemon.names, gameStore.locale, props.pokemon.slug)
 })
 </script>
 
 <template>
   <!-- <NuxtLink> convierte toda la tarjeta en un enlace SPA sin recargar la página -->
   <NuxtLink
-    :to="`/pokemon/${props.pokemon.slug}`"
+    :to="`/${gameStore.currentGameSlug}/pokemon/${props.pokemon.slug}`"
     class="group flex flex-col items-center rounded-xl bg-[#253259] p-4 border border-slate-700/60 hover:border-[#FFD700] hover:-translate-y-1 transition-all duration-200 shadow-md"
   >
     <!-- Cabecera de tarjeta: número formateado alineado a la derecha -->

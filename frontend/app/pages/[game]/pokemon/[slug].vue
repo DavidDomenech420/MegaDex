@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import EvolutionChain from '~/components/EvolutionChain.vue'
-import type { EvolutionStepRead } from '~/types/pokemon'
 
 const route = useRoute()
-const { locale } = useI18n()
-const gameStore = useGameContextStore()
+const gameStore = useGameStore()
 const { usePokemonDetail } = useMegaDexApi()
 
 const slug = computed(() => String(route.params.slug))
@@ -19,7 +17,7 @@ watch(slug, () => {
 
 const displayName = computed(() => {
   if (!pokemon.value) return slug.value
-  return gameStore.localize(pokemon.value.names, locale.value, pokemon.value.slug)
+  return gameStore.localize(pokemon.value.names, gameStore.locale, pokemon.value.slug)
 })
 
 const activeSprite = computed(() => {
@@ -32,7 +30,7 @@ const activeSprite = computed(() => {
 
 const flavorDescription = computed(() => {
   if (!pokemon.value?.flavor_text) return null
-  return gameStore.localize(pokemon.value.flavor_text, locale.value, '')
+  return gameStore.localize(pokemon.value.flavor_text, gameStore.locale, '')
 })
 
 const formattedHeight = computed(() =>
@@ -50,17 +48,17 @@ const formattedWeight = computed(() =>
     <!-- Navegación superior -->
     <div class="mb-6">
       <NuxtLink
-        to="/"
+        :to="`/${gameStore.currentGameSlug}/pokedex`"
         class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#FFD700] transition"
       >
         <span>←</span>
-        <span>{{ locale === 'es' ? 'Volver a la Pokédex' : 'Back to Pokédex' }}</span>
+        <span>{{ gameStore.locale === 'es' ? 'Volver a la Pokédex' : 'Back to Pokédex' }}</span>
       </NuxtLink>
     </div>
 
     <!-- Estados de carga y error -->
     <div v-if="pending && !pokemon" class="text-center py-20 text-slate-400">
-      {{ locale === 'es' ? 'Cargando datos del Pokémon...' : 'Loading Pokémon data...' }}
+      {{ gameStore.locale === 'es' ? 'Cargando datos del Pokémon...' : 'Loading Pokémon data...' }}
     </div>
 
     <div
@@ -68,10 +66,10 @@ const formattedWeight = computed(() =>
       class="p-6 rounded-2xl bg-red-950/50 border border-[#FF4D4D] text-center"
     >
       <p class="font-bold text-lg mb-2">
-        {{ locale === 'es' ? 'Pokémon no encontrado en este juego' : 'Pokémon not found in this game' }}
+        {{ gameStore.locale === 'es' ? 'Pokémon no encontrado en este juego' : 'Pokémon not found in this game' }}
       </p>
-      <NuxtLink to="/" class="text-[#FFD700] underline text-sm">
-        {{ locale === 'es' ? 'Regresar al listado' : 'Return to list' }}
+      <NuxtLink :to="`/${gameStore.currentGameSlug}/pokedex`" class="text-[#FFD700] underline text-sm">
+        {{ gameStore.locale === 'es' ? 'Regresar al listado' : 'Return to list' }}
       </NuxtLink>
     </div>
 
@@ -136,13 +134,13 @@ const formattedWeight = computed(() =>
           <div class="flex gap-6 text-sm pt-1">
             <div>
               <span class="text-slate-400 block text-xs uppercase">
-                {{ locale === 'es' ? 'Altura' : 'Height' }}
+                {{ gameStore.locale === 'es' ? 'Altura' : 'Height' }}
               </span>
               <span class="font-mono font-bold text-white">{{ formattedHeight }}</span>
             </div>
             <div>
               <span class="text-slate-400 block text-xs uppercase">
-                {{ locale === 'es' ? 'Peso' : 'Weight' }}
+                {{ gameStore.locale === 'es' ? 'Peso' : 'Weight' }}
               </span>
               <span class="font-mono font-bold text-white">{{ formattedWeight }}</span>
             </div>

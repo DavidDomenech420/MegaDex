@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { TypeEffectivenessItem } from '~/types/pokemon'
 
+const gameStore = useGameStore()
+
 const props = defineProps<{
   matchups: TypeEffectivenessItem[]
 }>()
 
-const { locale } = useI18n()
 
 const groupedMatchups = computed(() => {
-  const isEs = locale.value === 'es'
+  const isEs = gameStore.locale === 'es'
   const groups = [
     {
       key: 'x4',
@@ -55,7 +56,7 @@ const groupedMatchups = computed(() => {
 <template>
   <div class="bg-[#253259] p-5 rounded-2xl border border-slate-700/60 shadow-md">
     <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">
-      {{ locale === 'es' ? 'Efectividad Defensiva (Reglas Gen 3)' : 'Defensive Matchups (Gen 3 Rules)' }}
+      {{ gameStore.locale === 'es' ? 'Efectividad Defensiva (Reglas Gen 3)' : 'Defensive Matchups (Gen 3 Rules)' }}
     </h2>
 
     <div class="space-y-4">

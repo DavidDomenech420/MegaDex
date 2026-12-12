@@ -1,13 +1,16 @@
 import type { MaybeRefOrGetter } from "vue";
+import { useGameStore } from "~/stores/gameContext";
+import type { GameRead } from "~/types/game";
 import type { TypeRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams } from "~/types/pokemon";
 
 export function useMegaDexApi() {
     const config = useRuntimeConfig()
-    const store = useGameContextStore()
+    const store = useGameStore()
+    const baseURL = config.public.apiBase
 
     function usePokemonsList(params: MaybeRefOrGetter<PokemonListParams>) {
         return useFetch<PaginatedPokemonResponse>(
-            () => `${config.public.apiBase}/games/${store.currentGameSlug}/pokemon`,
+            () => `${baseURL}/games/${store.currentGameSlug}/pokemon`,
             {
                 query: params,
                 watch: [() => store.currentGameSlug],
@@ -17,15 +20,27 @@ export function useMegaDexApi() {
 
     function usePokemonDetail(slug: MaybeRefOrGetter<string>) {
         return useFetch<PokemonDetailResponse>(
-            () => `${config.public.apiBase}/games/${store.currentGameSlug}/pokemon/${toValue(slug)}`,
+            () => `${baseURL}/games/${store.currentGameSlug}/pokemon/${toValue(slug)}`,
+            {
+                watch: [() => store.currentGameSlug]
+            }
         )
     }
 
     function useTypeList() {
         return useFetch<TypeRead[]>(
-            () => `${config.public.apiBase}/games/${store.currentGameSlug}/types`
+            () => `${baseURL}/games/${store.currentGameSlug}/types`,
+            {
+                watch: [() => store.currentGameSlug]
+            }
         )
     }
 
-    return {usePokemonsList, usePokemonDetail, useTypeList}
+    const getGames = async (): Promise<GameRead[]> => {
+    return await $fetch<GameRead[]>('/games', {
+            baseURL
+        })
+    }
+
+    return {usePokemonsList, usePokemonDetail, useTypeList, getGames}
 }

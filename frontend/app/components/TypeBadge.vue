@@ -7,8 +7,7 @@
     }>()
 
     // Traemos el idioma activo
-    const { locale } = useI18n()
-    const gameStore = useGameContextStore()
+    const gameStore = useGameStore()
 
     // Diccionario que mapea cada slug con su clase de Tailwindcss
     const BADGE_COLORS: Record<string, string> = {
@@ -38,7 +37,7 @@
     })
 
     const displayName = computed(() => {
-        return gameStore.localize(props.type.names, locale.value, props.type.slug)
+        return gameStore.localize(props.type.names, gameStore.locale, props.type.slug)
     })
 </script>
 
