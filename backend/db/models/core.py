@@ -1,8 +1,13 @@
 
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from typing import TYPE_CHECKING
 
 from db.database import Base
+
+if TYPE_CHECKING:
+    from db.models.combat import Learnset, Machine, Move
+    from db.models.pokemon import PokemonAbility
 
 
 class Generation(Base):
@@ -30,8 +35,10 @@ class VersionGroup(Base):
     
     # Relaciones
     generation: Mapped["Generation"] = relationship(back_populates="version_groups")
-    
     games: Mapped[list["Game"]] = relationship(back_populates="version_group")
+    learnsets: Mapped[list["Learnset"]] = relationship(back_populates="version_group")
+    machines: Mapped[list["Machine"]] = relationship(back_populates="version_group")
+    pokemon_abilities: Mapped[list["PokemonAbility"]] = relationship(back_populates="version_group")
     
 class Game(Base):
     __tablename__ = "games"
@@ -53,6 +60,9 @@ class Type(Base):
     slug: Mapped[str] = mapped_column(String(100), unique=True, index=True)
     names: Mapped[dict[str, str]]
     introduced_generation_id: Mapped[int] = mapped_column(ForeignKey("generations.id", ondelete="RESTRICT"), index=True)
+    
+    # Relaciones
+    moves: Mapped[list["Move"]] = relationship(back_populates="type")
 
 class TypeEfficacy(Base):
     __tablename__ = "type_efficacies"

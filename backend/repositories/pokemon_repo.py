@@ -114,7 +114,8 @@ def get_pokemon_detail_by_slug(db: Session, game: Game, pokemon_slug: str) -> Po
 
 def get_generation_types_and_efficacies(db: Session, generation_id: int) -> tuple[list[Type], dict[tuple[int, int], int]]:
     types_query = select(Type).where(
-        Type.introduced_generation_id <= generation_id
+        Type.introduced_generation_id <= generation_id,
+        Type.id < 10000
     ).order_by(Type.id.asc())
     
     types = list(db.scalars(types_query).all())

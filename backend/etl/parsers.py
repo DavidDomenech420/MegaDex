@@ -33,5 +33,18 @@ def extract_game_flavor_text(entries: list[dict[str, Any]], game_pokeapi_slug: s
 
     return {lang: clean_text(text) for lang, text in localized.items()}
 
+def extract_ability_flavor_text(entries: list[dict[str, Any]], vg_pokeapi_slug: str) -> dict [str, str]:
+    filtered_entries = [
+        entry for entry in entries
+        if entry.get("version_group", {}).get("name") == vg_pokeapi_slug
+    ]
+    
+    localized = extract_bilingual(filtered_entries, value_key="flavor_text")
+    
+    if not localized:
+        return None
+
+    return {lang: clean_text(text) for lang, text in localized.items()}
+
 def extract_id_from_url(url: str) -> int:
     return int(url.rstrip("/").split("/")[-1])
