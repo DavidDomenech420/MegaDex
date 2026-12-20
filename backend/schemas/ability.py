@@ -7,6 +7,7 @@ class AbilityPokemonItem(BaseModel):
     slug: str
     names: dict[str, str]
     sprite_url: str | None
+    slot: int
 
 class AbilityListItem(BaseModel):
     id: int
@@ -17,7 +18,7 @@ class AbilityListItem(BaseModel):
     regular_pokemon: list[AbilityPokemonItem]
     hidden_pokemon: list[AbilityPokemonItem]
 
-class PaginatedAbilityResponse:
+class PaginatedAbilityResponse (BaseModel):
     total: int
     limit: int
     offset: int
