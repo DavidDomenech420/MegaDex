@@ -2,6 +2,7 @@ import type { MaybeRefOrGetter } from "vue";
 import { useGameStore } from "~/stores/gameContext";
 import type { GameRead } from "~/types/game";
 import type { TypeRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams } from "~/types/pokemon";
+import type { AbilityListParams, PaginatedAbilityResponse } from "~/types/abilities";
 
 export function useMegaDexApi() {
     const config = useRuntimeConfig()
@@ -63,7 +64,7 @@ export function useMegaDexApi() {
 
     function useAbilitiesList(params: MaybeRefOrGetter<AbilityListParams>) {
         return useFetch<PaginatedAbilityResponse>(
-            () => `${baseURL}/games/${store.currentGameSlug}/abilitites`,
+            () => `${baseURL}/games/${store.currentGameSlug}/abilities`,
             {
                 query: params,
                 watch: [() => store.currentGameSlug],
