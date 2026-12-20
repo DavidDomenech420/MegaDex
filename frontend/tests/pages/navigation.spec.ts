@@ -67,7 +67,8 @@ describe('navigation and main views', () => {
 
     expect(source).toContain("key: 'pokedex'")
     expect(source).toContain('to: `/${slug}/pokedex`')
-    expect(source.match(/enabled: false/g)?.length).toBe(5)
+    expect(source.match(/key: '/g)?.length).toBe(6)
+    expect(source.match(/enabled: false/g)?.length).toBe(3)
     expect(source).toContain('aria-disabled="true"')
     expect(source).toContain('Movimientos')
     expect(source).toContain('Habilidades')
