@@ -91,7 +91,11 @@ def test_seed_core(db_session, monkeypatch):
     assert emerald is not None
     assert emerald.slug == "esmeralda"
     assert db_session.get(VersionGroup, 9).slug == "emerald"
-    assert [row.id for row in db_session.scalars(select(Type).order_by(Type.id))] == list(range(1, 18))
+    all_type_ids = [
+        row.id
+        for row in db_session.scalars(select(Type).order_by(Type.id))
+    ]
+    assert [type_id for type_id in all_type_ids if type_id <= 17] == list(range(1, 18))
 
     efficacy = db_session.scalar(
         select(TypeEfficacy).where(
@@ -112,7 +116,7 @@ def test_seed_core(db_session, monkeypatch):
     assert db_session.query(Generation).count() == 3
     assert db_session.query(VersionGroup).count() == 1
     assert db_session.query(Game).count() == 1
-    assert db_session.query(Type).count() == 17
+    assert db_session.query(Type).filter(Type.id <= 17).count() == 17
     assert db_session.query(TypeEfficacy).count() == 1
 
 

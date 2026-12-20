@@ -14,6 +14,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 from db.database import Base
 import db.models.core
 import db.models.pokemon
+import db.models.combat
 from api.deps import get_db
 from main import app
 
