@@ -1,12 +1,17 @@
 
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db.database import SessionLocal
-from db.models.combat import Ability, Move
+from db.models.combat import Ability, Learnset, Machine, Move
+from db.models.core import VersionGroup
+from db.models.pokemon import Pokemon, PokemonAbility
 from etl.client import fetch_json
 from etl.parsers import clean_text, extract_ability_flavor_text, extract_bilingual, extract_id_from_url
+
+VALID_LEARN_METHOD = {"level-up", "machine", "tutor", "egg"}
 
 def build_version_group_gen_map() -> dict[str, int]:
     vg_gen :dict[str, int] = {}
@@ -82,6 +87,32 @@ def resolve_move_stats_at_vg(raw_move: dict[str, Any], target_vg: str, vg_to_gen
         "pp": pp,
         "type_id": type_id,
     }
+
+def resolve_pokemon_abilities(raw_abilities: dict[str, Any], target_gen: int) -> list[dict[str, Any]]:
+    """
+    Aplica past_traits si el personaje cambió de rasgos en eras posteriores a target_era.
+    """
+    # Mapear por slot para poder sobrescribir fácilmente
+    abilities_by_slot: dict[int, dict[str, Any]] = {
+        t["slot"]: t for t in raw_abilities.get("abilities", [])
+    }
+
+    past_entries = sorted(
+        raw_abilities.get("past_abilities", []),
+        key=lambda p: extract_id_from_url(p["generation"]["url"]),
+        reverse=True,
+    )
+
+    for past in past_entries:
+        past_gen_id = extract_id_from_url(past["generation"]["url"])
+        if past_gen_id >= target_gen:
+            for t in past.get("abilities", []):
+                if t["ability"] is None:
+                    abilities_by_slot.pop(t["slot"], None)
+                else:
+                    abilities_by_slot[t["slot"]] = t
+
+    return list(abilities_by_slot.values())
 
 def seed_moves(session: Session, moves: list[dict[str, Any]]) -> set[int]:
     vg_gen_map = build_version_group_gen_map()
@@ -175,6 +206,150 @@ def seed_abilities(session: Session, abilities: list[dict[str, Any]]) -> set[int
     session.flush()
     return abilities_loaded_ids
 
+def seed_machines(session: Session, target_vg: str, valid_moves_ids: set[int]):
+    # Codigo para buscar los items que son maquinas de movimientos
+    _machines_codes = [f"tm{i:02d}" for i in range(1, 51)] + [f"hm{i:02d}" for i in range(1, 9)]
+    
+    for machine_code in _machines_codes:
+        machines = fetch_json(f"https://pokeapi.co/api/v2/item/{machine_code}")
+        # Miramos de solo pillar las maquinas que sean del version group que nos interesa
+        vg_entry = next(
+            (m for m in machines.get("machines", []) if m["version_group"]["name"] == target_vg),
+            None
+        )
+        if not vg_entry:
+            continue
+        
+        machine_data = fetch_json(vg_entry["machine"]["url"])
+        move_id = extract_id_from_url(machine_data["move"]["url"])
+        # Miramos que el movimiento que se aprende con la MT este dentro de valid_moves
+        if move_id not in valid_moves_ids:
+            continue
+        machine_id = machine_data["id"]
+        vg_id = extract_id_from_url(machine_data["version_group"]["url"])
+        machine_number = machine_code.upper()
+        is_hm = machine_code.startswith("hm")
+        
+        existing = session.get(Machine, machine_id)
+        if existing:
+            existing.move_id = move_id
+            existing.version_group_id = vg_id
+            existing.machine_number = machine_number
+            existing.is_hm = is_hm
+        else:
+            machine_o = Machine(
+                id= machine_id,
+                version_group_id = vg_id,
+                move_id = move_id,
+                machine_number = machine_number,
+                is_hm = is_hm
+            )
+            session.add(machine_o)
+    
+    session.flush()
+
+def seed_pokemon_learnset_abilities(
+    session: Session,
+    vg_slug: str,
+    valid_moves_ids: set[int],
+    valid_abilities_ids: set[int],
+) -> tuple[int, int]:
+    vg = session.scalar(select(VersionGroup).where(VersionGroup.slug == vg_slug))
+    if not vg:
+        raise ValueError(f"Version group '{vg_slug}' not found")
+
+    pokemons = session.scalars(select(Pokemon)).all()
+
+    # Cargamos las entradas ya existentes para garantizar idempotencia
+    existing_move_keys = set(
+        session.execute(
+            select(
+                Learnset.pokemon_id,
+                Learnset.move_id,
+                Learnset.version_group_id,
+                Learnset.learn_method,
+                Learnset.level_learned_at,
+            ).where(Learnset.version_group_id == vg.id)
+        ).all()
+    )
+
+    abilities_count = 0
+    learnset_count = 0
+
+    for idx, pkmn in enumerate(pokemons, start=1):
+        raw_pkmn = fetch_json(f"https://pokeapi.co/api/v2/pokemon/{pkmn.id}")
+
+        # 1. Guardar Abilities
+        resolved_abilities = resolve_pokemon_abilities(raw_pkmn, vg.generation_id)
+        for ability in resolved_abilities:
+            if vg.generation_id < 5 and ability["is_hidden"]:
+                continue
+
+            ability_id = extract_id_from_url(ability["ability"]["url"])
+            if ability_id not in valid_abilities_ids:
+                continue
+
+            slot = ability["slot"]
+            existing_ability = session.scalar(
+                select(PokemonAbility).where(
+                    PokemonAbility.pokemon_id == pkmn.id,
+                    PokemonAbility.version_group_id == vg.id,
+                    PokemonAbility.slot == slot,
+                )
+            )
+            if existing_ability:
+                existing_ability.ability_id = ability_id
+                existing_ability.is_hidden = ability["is_hidden"]
+            else:
+                session.add(
+                    PokemonAbility(
+                        pokemon_id=pkmn.id,
+                        version_group_id=vg.id,
+                        ability_id=ability_id,
+                        slot=slot,
+                        is_hidden=ability["is_hidden"],
+                    )
+                )
+            abilities_count += 1
+
+        # 2. Guardar Learnsets
+        for move_entry in raw_pkmn.get("moves", []):
+            move_id = extract_id_from_url(move_entry["move"]["url"])
+            if move_id not in valid_moves_ids:
+                continue
+
+            for detail in move_entry.get("version_group_details", []):
+                if detail["version_group"]["name"] != vg_slug:
+                    continue
+
+                method = detail["move_learn_method"]["name"]
+                if method not in VALID_LEARN_METHOD:
+                    continue
+
+                level = detail["level_learned_at"]
+                key = (pkmn.id, move_id, vg.id, method, level)
+                if key in existing_move_keys:
+                    continue
+
+                existing_move_keys.add(key)
+                session.add(
+                    Learnset(
+                        pokemon_id=pkmn.id,
+                        move_id=move_id,
+                        version_group_id=vg.id,
+                        learn_method=method,
+                        level_learned_at=level,
+                    )
+                )
+                learnset_count += 1
+
+        if idx % 25 == 0:
+            session.flush()
+            print(f"Procesados {idx}/{len(pokemons)} pokemons...")
+
+    session.flush()
+    return abilities_count, learnset_count
+        
 def run(max_gen: int = 3) -> None:
     session = SessionLocal()
     list_moves: list[dict[str, Any]] = []
@@ -191,6 +366,14 @@ def run(max_gen: int = 3) -> None:
         print(f"Se han guardado {len(move_ids)} movimientos.")
         ability_ids = seed_abilities(session, list_abilities)
         print(f"Se han guardado {len(ability_ids)} habilidades.")
+        
+        seed_machines(session, "emerald", move_ids)
+        print(f"Se han guardado bien las maquinas de movimientos")
+        
+        num_abilities, num_learnset = seed_pokemon_learnset_abilities(session, "emerald", move_ids, ability_ids)
+        print(f"Se han asignado {num_abilities} habilidades a los pokemon.")
+        print(f"Se han guardado {num_learnset} aprendizaje de movimientos a los pokemon.")
+        
         session.commit()
     except Exception:
         session.rollback()

@@ -26,7 +26,17 @@ def get_game_by_slug(db: Session, game_slug: str) -> Game | None:
     
     return db.scalar(query)
 
-def list_pokemon_by_game(db:Session, game: Game, search: str | None = None, types: list[str] | None = None, only_reg_dex: bool = False, sort_by: str = "dex_number", order: str = "asc", limit: int = 24, offset: int = 0) -> tuple[int, list[Pokemon]]:
+def list_pokemon_by_game(
+    db:Session, 
+    game: Game, 
+    search: str | None = None, 
+    types: list[str] | None = None, 
+    only_reg_dex: bool = False, 
+    sort_by: str = "dex_number", 
+    order: str = "asc", 
+    limit: int = 24, 
+    offset: int = 0
+) -> tuple[int, list[Pokemon]]:
     generation_id = game.version_group.generation_id
     
     # Consultamos uniendo Pokemon, PokemonSpecies y PokemonGameData
