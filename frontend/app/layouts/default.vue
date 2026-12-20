@@ -53,14 +53,14 @@ const navSections = computed<NavSection[]>(() => {
       label: { 'es': 'Movimientos', 'en': 'Moves' },
       icon: '💿',
       to: `/${slug}/movements`,
-      enabled: false,
+      enabled: true,
     },
     {
       key: 'abilities',
       label: { 'es': 'Habilidades', 'en': 'Abilities' },
       icon: '💫',
       to: `/${slug}/abilities`,
-      enabled: false,
+      enabled: true,
     },
     {
       key: 'region',
