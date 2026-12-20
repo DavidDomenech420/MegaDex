@@ -42,5 +42,34 @@ export function useMegaDexApi() {
         })
     }
 
-    return {usePokemonsList, usePokemonDetail, useTypeList, getGames}
+    function useMovesList(params: MaybeRefOrGetter<MoveListParams>) {
+        return useFetch<PaginatedMoveResponse>(
+            () => `${baseURL}/games/${store.currentGameSlug}/moves`,
+            {
+                query: params,
+                watch: [() => store.currentGameSlug],
+            },
+        )
+    }
+
+    function useMoveDetail(slug: MaybeRefOrGetter<string>) {
+        return useFetch<MoveDetailResponse>(
+            () => `${baseURL}/games/${store.currentGameSlug}/moves/${toValue(slug)}`,
+            {
+                watch: [() => store.currentGameSlug]
+            }
+        )
+    }
+
+    function useAbilitiesList(params: MaybeRefOrGetter<AbilityListParams>) {
+        return useFetch<PaginatedAbilityResponse>(
+            () => `${baseURL}/games/${store.currentGameSlug}/abilitites`,
+            {
+                query: params,
+                watch: [() => store.currentGameSlug],
+            },
+        )
+    }
+
+    return {usePokemonsList, usePokemonDetail, useTypeList, getGames, useMovesList, useMoveDetail, useAbilitiesList}
 }
