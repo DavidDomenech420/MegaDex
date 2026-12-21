@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from repositories import pokemon_repo
-from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonAbilityItem, PokemonDetailResponse, PokemonListItem, PokemonSortField, PokemonStatsRead, SortOrder, TypeEffectivenessItem, TypeRead
+from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonAbilityItem, PokemonDetailResponse, PokemonListItem, PokemonMoveItem, PokemonMoveResponse, PokemonSortField, PokemonStatsRead, SortOrder, TypeEffectivenessItem, TypeRead
 from services.type_calculator import compute_defensive_type_advantatge
 
 
@@ -93,7 +93,9 @@ def list_pokemon(
 
 @router.get("/{pokemon_slug}", response_model=PokemonDetailResponse)
 def detail_pokemon(
-    game_slug: str, pokemon_slug: str, db: Session = Depends(get_db)
+    game_slug: str, 
+    pokemon_slug: str, 
+    db: Session = Depends(get_db)
 )-> PokemonDetailResponse:
     game = pokemon_repo.get_game_by_slug(db, game_slug)
     if not game:
@@ -202,3 +204,61 @@ def detail_pokemon(
         evolutions=evolutions
     )
 
+@router.get("/{pokemon_slug}/moves", response_model=PokemonMoveResponse)
+def list_pokemon_moves(
+    game_slug: str,
+    pokemon_slug: str,
+    db: Session = Depends(get_db)
+) -> PokemonMoveResponse:
+    game = pokemon_repo.get_game_by_slug(db, game_slug)
+    if not game:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Game '{game_slug}' not found"
+        )
+    
+    pokemon = pokemon_repo.get_pokemon_detail_by_slug(db, game, pokemon_slug)
+    if not pokemon:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Pokemon '{pokemon_slug}' not found"
+        )
+    
+    entries = pokemon_repo.get_pokemon_learnset_by_game(db, game, pokemon.id)
+    machines_map = pokemon_repo.get_machines_map_by_vg(db, game.version_group_id)
+    
+    learn_method = {
+        "level-up": [],
+        "machine": [],
+        "tutor": [],
+        "egg": []
+    }
+    
+    for entry in entries:
+        if entry.learn_method not in learn_method:
+            continue
+        
+        machine_number = None
+        if entry.learn_method == "machine":
+            machine_number = machines_map.get(entry.move_id)
+        
+        move = PokemonMoveItem(
+            id=entry.move_id,
+            slug=entry.move.slug,
+            names=entry.move.names,
+            type=TypeRead.model_validate(entry.move.type),
+            damage=entry.move.damage_class,
+            level_learned_at=entry.level_learned_at,
+            machine_number=machine_number
+        )
+        
+        learn_method[entry.learn_method].append(move)
+    
+    learn_method["level-up"].sort(key=lambda item: (item.level_learned_at, item.id))
+    learn_method["machine"].sort(key=lambda item: (not (item.machine_number or "").startswith("TM"), item.id))
+    for mode in ("tutor", "egg"):
+        learn_method[mode].sort(key=lambda item: (item.id))
+    
+    return PokemonMoveResponse(
+        **learn_method
+    )

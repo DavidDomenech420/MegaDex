@@ -116,7 +116,7 @@ def detail_move(
         if entry.learn_method in learn_method:
             learn_method[entry.learn_method].append(learn_item)
     
-    # Ordenamos segun el metodo evolutivo como se vean los pokemon
+    # Ordenamos segun el metodo de aprendizaje como se vean los pokemon
     for mode in ("level-up", "machine", "tutor", "egg"):
         learn_method[mode].sort(key=lambda item: (item.id))
     

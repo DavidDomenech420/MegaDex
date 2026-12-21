@@ -1,7 +1,8 @@
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+DamageClass = Literal["physical", "special", "status"]
 PokemonSortField = Literal["dex_number", "hp", "attack", "defense", "special_attack", "special_defense", "speed"]
 SortOrder = Literal["asc", "desc"]
 
@@ -71,6 +72,15 @@ class PokemonAbilityItem (BaseModel):
     slot: int
     is_hidden: bool    
 
+class PokemonMoveItem (BaseModel):
+    id: int
+    slug: str
+    names: dict[str, str]
+    type: TypeRead
+    damage:DamageClass
+    level_learned_at: int
+    machine_number: str | None
+
 class PokemonDetailResponse(BaseModel):
     id: int
     species_id: int
@@ -88,3 +98,11 @@ class PokemonDetailResponse(BaseModel):
     stats: PokemonStatsRead
     defensive_matchups: list[TypeEffectivenessItem]
     evolutions: list[EvolutionStepRead]
+
+class PokemonMoveResponse (BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    
+    level_up: list[PokemonMoveItem] = Field(default_factory=list, alias="level-up")
+    machine: list[PokemonMoveItem] = Field(default_factory=list)
+    tutor: list[PokemonMoveItem] = Field(default_factory=list)
+    egg: list[PokemonMoveItem] = Field(default_factory=list)

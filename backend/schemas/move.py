@@ -2,10 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from schemas.pokemon import TypeRead
+from schemas.pokemon import TypeRead, DamageClass
 
 
-DamageClass = Literal["physical", "special", "status"]
 
 class MoveListItem (BaseModel):
     id: int

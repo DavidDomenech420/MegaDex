@@ -2,6 +2,7 @@
 from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from db.models.combat import Learnset, Machine, Move
 from db.models.core import Game, Generation, Type, TypeEfficacy, VersionGroup
 from db.models.pokemon import Evolution, Pokemon, PokemonAbility, PokemonGameData, PokemonSpecies, PokemonStats, PokemonType
 
@@ -155,3 +156,22 @@ def get_species_evolution_chain(db: Session, evolution_chain_id: int, generation
     )
     
     return db.scalars(query)
+
+def get_pokemon_learnset_by_game(db: Session, game: Game, pokemon_id: int) -> list[Learnset]:
+    query = (
+        select(Learnset)
+        .where(Learnset.pokemon_id == pokemon_id, Learnset.version_group_id == game.version_group_id)
+        .options(
+            joinedload(Learnset.move).joinedload(Move.type)
+        )
+        .order_by(Learnset.level_learned_at.asc(), Learnset.move_id.asc())
+    )
+    
+    return list(db.scalars(query).all())
+
+def get_machines_map_by_vg(db:Session, vg_id: int) -> dict[int, str]:
+    query = select(Machine.move_id, Machine.machine_number).where(Machine.version_group_id == vg_id)
+    
+    rows = db.execute(query).all()
+    
+    return {move_id: machine_number for move_id, machine_number in rows}
