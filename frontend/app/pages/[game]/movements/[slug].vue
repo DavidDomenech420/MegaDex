@@ -193,12 +193,12 @@ const effectDescription = computed(() => {
             :to="`/${gameStore.currentGameSlug}/pokemon/${learner.slug}`"
             class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-slate-900 p-3 text-center transition hover:border-yellow-500"
           >
-            <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-[#182039]">
+            <div class="flex h-40 w-40 items-center justify-center rounded-lg bg-[#182039]">
               <img
                 v-if="learner.sprite_url"
                 :src="learner.sprite_url"
                 :alt="gameStore.localize(learner.names, gameStore.locale, learner.slug)"
-                class="h-14 w-14 object-contain [image-rendering:pixelated]"
+                class="h-40 w-40 object-contain [image-rendering:pixelated]"
               />
               <span v-else class="text-xs text-slate-500">?</span>
             </div>

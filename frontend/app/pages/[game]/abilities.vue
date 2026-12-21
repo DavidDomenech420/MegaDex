@@ -244,12 +244,12 @@ function goToPage(page: number) {
                 :to="`/${gameStore.currentGameSlug}/pokemon/${pokemon.slug}`"
                 class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-[#182039] p-3 text-center transition hover:border-yellow-500"
               >
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-900">
+                <span class="flex h-40 w-40 shrink-0 items-center justify-center rounded-lg bg-slate-900">
                   <img
                     v-if="pokemon.sprite_url"
                     :src="pokemon.sprite_url"
                     :alt="gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug)"
-                    class="h-12 w-12 object-contain [image-rendering:pixelated]"
+                    class="h-40 w-40 object-contain [image-rendering:pixelated]"
                   />
                   <span v-else class="text-xs text-slate-500">?</span>
                 </span>
@@ -274,12 +274,12 @@ function goToPage(page: number) {
                 :to="`/${gameStore.currentGameSlug}/pokemon/${pokemon.slug}`"
                 class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-[#182039] p-3 text-center transition hover:border-yellow-500"
               >
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-900">
+                <span class="flex h-40 w-40 shrink-0 items-center justify-center rounded-lg bg-slate-900">
                   <img
                     v-if="pokemon.sprite_url"
                     :src="pokemon.sprite_url"
                     :alt="gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug)"
-                    class="h-12 w-12 object-contain [image-rendering:pixelated]"
+                    class="h-40 w-40 object-contain [image-rendering:pixelated]"
                   />
                   <span v-else class="text-xs text-slate-500">?</span>
                 </span>
