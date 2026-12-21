@@ -72,13 +72,13 @@ function markCoverError(slug: string) {
           v-for="game in group.items"
           :key="game.id"
           :to="`/${game.slug}`"
-          class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-indigo-400 hover:shadow-md"
+          class="group flex flex-col overflow-hidden rounded-2xl border-2 border-yellow-500 bg-slate-900 shadow-sm transition hover:-translate-y-1 hover:border-indigo-400 hover:shadow-md"
         >
           <!-- Contenedor de portada con fallback si falta el archivo -->
-          <div class="flex aspect-[3/4] w-full items-center justify-center bg-slate-100 p-3">
+          <div class="flex w-full items-center justify-center bg-slate-700 p-3">
             <img
               v-if="!failedCovers[game.slug]"
-              :src="`/posters/${game.slug}.png`"
+              :src="`/covers/${game.slug}.webp`"
               :alt="game.names[gameStore.locale] || game.names.es"
               class="h-full w-full object-contain transition group-hover:scale-105"
               @error="markCoverError(game.slug)"
@@ -89,7 +89,7 @@ function markCoverError(slug: string) {
           </div>
 
           <div class="p-3 text-center">
-            <p class="font-semibold text-slate-800 group-hover:text-indigo-600">
+            <p class="font-semibold text-white-800 group-hover:text-indigo-600">
               {{ gameStore.localize(game.names, gameStore.locale, game.slug) }}
             </p>
           </div>
