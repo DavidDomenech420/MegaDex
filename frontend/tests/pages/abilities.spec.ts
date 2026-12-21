@@ -134,7 +134,7 @@ describe('abilities list page', () => {
   it('sends the search term and resets pagination when search changes', async () => {
     const wrapper = await mountAbilitiesPage()
     const params = abilityListParams.mock.calls[0][0] as MaybeRefOrGetter<AbilityListParams>
-    const nextButton = wrapper.findAll('button').find((button) => button.text() === 'Next')
+    const nextButton = wrapper.findAll('button').find((button) => button.text().includes('Next'))
     await nextButton!.trigger('click')
     await wrapper.vm.$nextTick()
     expect(toValue(params).offset).toBe(12)

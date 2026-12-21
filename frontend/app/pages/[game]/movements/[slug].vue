@@ -9,8 +9,8 @@ const slug = computed(() => String(route.params.slug))
 const { data: move, pending, error } = await useMoveDetail(slug)
 
 const learnMethods = [
-  { key: 'level-up', label: { es: 'Por nivel', en: 'Level up' } },
-  { key: 'machine', label: { es: 'MT/MO', en: 'TM/HM' } },
+  { key: 'level-up', label: { es: 'Nivel', en: 'Level' } },
+  { key: 'machine', label: { es: 'MT', en: 'TM' } },
   { key: 'tutor', label: { es: 'Tutor', en: 'Tutor' } },
   { key: 'egg', label: { es: 'Huevo', en: 'Egg' } },
 ] as const
@@ -67,29 +67,32 @@ const effectDescription = computed(() => {
     </div>
 
     <div v-else class="space-y-6">
-      <header class="rounded-2xl border border-slate-700/60 bg-[#253259] p-6 shadow-lg">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 class="text-3xl font-extrabold capitalize tracking-tight text-white">
-            {{ gameStore.localize(move.names, gameStore.locale, move.slug) }}
-          </h1>
-          <div class="flex flex-wrap gap-2">
-            <TypeBadge :type="move.type" />
-            <span class="rounded-full border border-slate-500 bg-slate-800 px-2.5 py-0.5 text-xs font-bold uppercase text-slate-200">
-              {{ gameStore.localize(
-                damageClassLabels[move.damage_class],
-                gameStore.locale,
-                move.damage_class,
-              ) }}
-            </span>
-          </div>
-        </div>
+      <header>
+        <h1 class="text-3xl font-extrabold capitalize tracking-tight text-white">
+          {{ gameStore.localize(move.names, gameStore.locale, move.slug) }}
+        </h1>
       </header>
 
-      <section class="space-y-4 rounded-2xl border border-slate-700/60 bg-[#253259] p-6">
-        <h2 class="text-lg font-bold text-white">
-          {{ gameStore.locale === 'es' ? 'Estadísticas' : 'Stats' }}
-        </h2>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section class="space-y-5 rounded-2xl border border-slate-700/60 bg-[#253259] p-6">
+        <div>
+          <h2 class="mb-3 text-lg font-bold text-white">
+            {{ gameStore.locale === 'es' ? 'Stats' : 'Stats' }}
+          </h2>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div class="rounded-xl border border-slate-700 bg-[#182039] p-4">
+              <span class="mb-2 block text-xs uppercase text-slate-400">{{ gameStore.locale === 'es' ? 'Tipo' : 'Type' }}</span>
+              <TypeBadge :type="move.type" />
+            </div>
+            <div class="rounded-xl border border-slate-700 bg-[#182039] p-4">
+              <span class="mb-2 block text-xs uppercase text-slate-400">{{ gameStore.locale === 'es' ? 'Clase' : 'Class' }}</span>
+              <span class="rounded-full border border-slate-500 bg-slate-800 px-2.5 py-0.5 text-xs font-bold uppercase text-slate-200">
+                {{ gameStore.localize(
+                  damageClassLabels[move.damage_class],
+                  gameStore.locale,
+                  move.damage_class,
+                ) }}
+              </span>
+            </div>
           <div class="rounded-xl border border-slate-700 bg-[#182039] p-4">
             <span class="block text-xs uppercase text-slate-400">{{ gameStore.locale === 'es' ? 'Potencia' : 'Power' }}</span>
             <span class="font-mono text-xl font-bold text-white">{{ move.power ?? '—' }}</span>
@@ -106,35 +109,51 @@ const effectDescription = computed(() => {
             <span class="block text-xs uppercase text-slate-400">{{ gameStore.locale === 'es' ? 'Prioridad' : 'Priority' }}</span>
             <span class="font-mono text-xl font-bold text-white">{{ move.priority }}</span>
           </div>
+          </div>
         </div>
 
-        <div class="rounded-xl border border-slate-700 bg-[#182039]/60 p-4">
-          <h3 class="mb-2 text-sm font-bold uppercase text-slate-300">
-            {{ gameStore.locale === 'es' ? 'Efecto' : 'Effect' }}
-          </h3>
-          <p class="text-sm leading-relaxed text-slate-200">
-            {{ effectDescription ?? (gameStore.locale === 'es' ? 'Sin descripción disponible.' : 'No description available.') }}
-          </p>
-        </div>
+      </section>
+
+      <section class="space-y-3 rounded-2xl border border-slate-700/60 bg-[#253259] p-6">
+        <h2 class="text-lg font-bold text-white">
+          {{ gameStore.locale === 'es' ? 'Efecto' : 'Effect' }}
+        </h2>
+        <p class="text-sm leading-relaxed text-slate-200">
+          {{ effectDescription ?? (gameStore.locale === 'es' ? 'Sin descripción disponible.' : 'No description available.') }}
+        </p>
       </section>
 
       <section
         v-if="move.machine !== null"
-        class="flex flex-wrap items-center gap-3 rounded-2xl border border-yellow-500/50 bg-[#253259] p-5"
+        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-yellow-500/50 bg-[#253259] p-5"
       >
-        <span class="rounded-lg bg-[#182039] px-3 py-1.5 font-mono text-lg font-bold text-[#FFD700]">
-          {{ move.machine.machine_number }}
-        </span>
-        <p class="font-semibold text-white">
-          {{ move.machine.is_hm
-            ? (gameStore.locale === 'es' ? 'Movimiento de MO' : 'HM move')
-            : (gameStore.locale === 'es' ? 'Movimiento de MT' : 'TM move') }}
-        </p>
+        <div>
+          <h2 class="mb-2 text-lg font-bold text-white">
+            {{ gameStore.locale === 'es' ? 'Obtención' : 'Obtain' }}
+          </h2>
+          <p class="font-semibold text-slate-300">
+            {{ move.machine.is_hm
+              ? (gameStore.locale === 'es' ? 'Movimiento de MO' : 'HM move')
+              : (gameStore.locale === 'es' ? 'Movimiento de MT' : 'TM move') }}
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="rounded-lg bg-[#182039] px-3 py-1.5 font-mono text-lg font-bold text-[#FFD700]">
+            {{ move.machine.machine_number }}
+          </span>
+          <span
+            aria-disabled="true"
+            class="cursor-not-allowed rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-500"
+            :title="gameStore.locale === 'es' ? 'La tienda de objetos aún no está disponible' : 'The items shop is not available yet'"
+          >
+            {{ gameStore.locale === 'es' ? 'Ver obtención' : 'View source' }}
+          </span>
+        </div>
       </section>
 
       <section class="space-y-4 rounded-2xl border border-slate-700/60 bg-[#253259] p-6">
         <h2 class="text-xl font-bold text-white">
-          {{ gameStore.locale === 'es' ? 'Pokémon que aprenden este movimiento' : 'Pokémon that learn this move' }}
+          {{ gameStore.locale === 'es' ? 'Aprendizaje' : 'Learning' }}
         </h2>
 
         <div
@@ -167,26 +186,26 @@ const effectDescription = computed(() => {
             : 'No Pokémon learn this move by this method.' }}
         </div>
 
-        <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <NuxtLink
             v-for="learner in activeLearners"
             :key="learner.id"
             :to="`/${gameStore.currentGameSlug}/pokemon/${learner.slug}`"
-            class="flex items-center gap-3 rounded-xl border border-slate-600 bg-slate-900 p-3 transition hover:border-yellow-500"
+            class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-slate-900 p-3 text-center transition hover:border-yellow-500"
           >
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#182039]">
+            <div class="flex h-16 w-16 items-center justify-center rounded-lg bg-[#182039]">
               <img
                 v-if="learner.sprite_url"
                 :src="learner.sprite_url"
                 :alt="gameStore.localize(learner.names, gameStore.locale, learner.slug)"
-                class="h-12 w-12 object-contain [image-rendering:pixelated]"
+                class="h-14 w-14 object-contain [image-rendering:pixelated]"
               />
               <span v-else class="text-xs text-slate-500">?</span>
             </div>
             <span class="font-semibold capitalize text-white">
               {{ gameStore.localize(learner.names, gameStore.locale, learner.slug) }}
             </span>
-            <span v-if="activeMethod === 'level-up'" class="ml-auto text-sm text-slate-300">
+            <span v-if="activeMethod === 'level-up'" class="text-xs text-slate-300">
               {{ gameStore.locale === 'es' ? 'Nv.' : 'Lv.' }} {{ learner.level_learned_at }}
             </span>
           </NuxtLink>

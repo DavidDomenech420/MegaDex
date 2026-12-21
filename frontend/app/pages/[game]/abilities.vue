@@ -68,6 +68,11 @@ function abilityDescription(ability: AbilityListItem): string {
 function pokemonCount(ability: AbilityListItem): number {
   return ability.regular_pokemon.length + ability.hidden_pokemon.length
 }
+
+function goToPage(page: number) {
+  currentPage.value = Math.min(Math.max(page, 1), totalPages.value)
+  expandedAbilityIds.value = new Set()
+}
 </script>
 
 <template>
@@ -106,6 +111,44 @@ function pokemonCount(ability: AbilityListItem): number {
       </span>
     </div>
 
+    <nav
+      v-if="data && totalPages > 1"
+      class="mb-5 flex items-center justify-between gap-2"
+      :aria-label="gameStore.locale === 'es' ? 'Paginación' : 'Pagination'"
+    >
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          :disabled="currentPage === 1"
+          class="rounded-lg border border-slate-600 bg-[#253259] px-3 py-2 text-sm text-white transition hover:border-yellow-500 disabled:opacity-40"
+          :aria-label="gameStore.locale === 'es' ? 'Primera página' : 'First page'"
+          @click="goToPage(1)"
+        >«</button>
+        <button
+          type="button"
+          :disabled="currentPage === 1"
+          class="rounded-lg border border-slate-600 bg-[#253259] px-3 py-2 text-sm text-white transition hover:border-yellow-500 disabled:opacity-40"
+          @click="goToPage(currentPage - 1)"
+        >‹ {{ gameStore.locale === 'es' ? 'Ant' : 'Prev' }}</button>
+      </div>
+      <span class="font-mono text-sm text-slate-300">{{ currentPage }} / {{ totalPages }}</span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          :disabled="currentPage === totalPages"
+          class="rounded-lg border border-slate-600 bg-[#253259] px-3 py-2 text-sm text-white transition hover:border-yellow-500 disabled:opacity-40"
+          @click="goToPage(currentPage + 1)"
+        >{{ gameStore.locale === 'es' ? 'Sig' : 'Next' }} ›</button>
+        <button
+          type="button"
+          :disabled="currentPage === totalPages"
+          class="rounded-lg border border-slate-600 bg-[#253259] px-3 py-2 text-sm text-white transition hover:border-yellow-500 disabled:opacity-40"
+          :aria-label="gameStore.locale === 'es' ? 'Última página' : 'Last page'"
+          @click="goToPage(totalPages)"
+        >»</button>
+      </div>
+    </nav>
+
     <div v-if="pending && !data" class="py-16 text-center text-slate-400">
       {{ gameStore.locale === 'es' ? 'Cargando habilidades...' : 'Loading abilities...' }}
     </div>
@@ -128,11 +171,11 @@ function pokemonCount(ability: AbilityListItem): number {
         : 'No abilities match this search.' }}
     </div>
 
-    <div v-else-if="data" class="space-y-3">
+    <div v-else-if="data" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <article
         v-for="ability in data.items"
         :key="ability.id"
-        class="overflow-hidden rounded-2xl border border-slate-600 bg-slate-900 transition hover:border-yellow-500"
+        class="h-fit overflow-hidden rounded-2xl border border-slate-600 bg-slate-900 transition hover:border-yellow-500"
       >
         <button
           type="button"
@@ -160,11 +203,7 @@ function pokemonCount(ability: AbilityListItem): number {
           </span>
         </button>
 
-        <div
-          v-if="expandedAbilityIds.has(ability.id)"
-          :id="`ability-panel-${ability.id}`"
-          class="space-y-5 border-t border-slate-700 px-4 py-5"
-        >
+        <div v-if="expandedAbilityIds.has(ability.id)" :id="`ability-panel-${ability.id}`" class="space-y-5 border-t border-slate-700 px-4 py-5">
           <p
             v-if="ability.regular_pokemon.length === 0 && ability.hidden_pokemon.length === 0"
             class="text-center text-sm text-slate-400"
@@ -178,27 +217,27 @@ function pokemonCount(ability: AbilityListItem): number {
             <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-300">
               {{ gameStore.locale === 'es' ? 'Primaria / Secundaria' : 'Primary / Secondary' }}
             </h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <NuxtLink
                 v-for="pokemon in ability.regular_pokemon"
                 :key="pokemon.id"
                 :to="`/${gameStore.currentGameSlug}/pokemon/${pokemon.slug}`"
-                class="flex items-center gap-3 rounded-xl border border-slate-600 bg-[#182039] p-3 transition hover:border-yellow-500"
+                class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-[#182039] p-3 text-center transition hover:border-yellow-500"
               >
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-900">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-900">
                   <img
                     v-if="pokemon.sprite_url"
                     :src="pokemon.sprite_url"
                     :alt="gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug)"
-                    class="h-10 w-10 object-contain [image-rendering:pixelated]"
+                    class="h-12 w-12 object-contain [image-rendering:pixelated]"
                   />
                   <span v-else class="text-xs text-slate-500">?</span>
                 </span>
-                <span class="min-w-0 flex-1 truncate font-semibold capitalize text-white">
+                <span class="min-w-0 max-w-full truncate font-semibold capitalize text-white">
                   {{ gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug) }}
                 </span>
                 <span class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300">
-                  Slot {{ pokemon.slot }}
+                  {{ gameStore.locale === 'es' ? 'Ranura' : 'Slot' }} {{ pokemon.slot }}
                 </span>
               </NuxtLink>
             </div>
@@ -208,27 +247,27 @@ function pokemonCount(ability: AbilityListItem): number {
             <h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-slate-300">
               {{ gameStore.locale === 'es' ? 'Habilidad oculta' : 'Hidden ability' }}
             </h2>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               <NuxtLink
                 v-for="pokemon in ability.hidden_pokemon"
                 :key="pokemon.id"
                 :to="`/${gameStore.currentGameSlug}/pokemon/${pokemon.slug}`"
-                class="flex items-center gap-3 rounded-xl border border-slate-600 bg-[#182039] p-3 transition hover:border-yellow-500"
+                class="flex flex-col items-center gap-2 rounded-xl border border-slate-600 bg-[#182039] p-3 text-center transition hover:border-yellow-500"
               >
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-900">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-900">
                   <img
                     v-if="pokemon.sprite_url"
                     :src="pokemon.sprite_url"
                     :alt="gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug)"
-                    class="h-10 w-10 object-contain [image-rendering:pixelated]"
+                    class="h-12 w-12 object-contain [image-rendering:pixelated]"
                   />
                   <span v-else class="text-xs text-slate-500">?</span>
                 </span>
-                <span class="min-w-0 flex-1 truncate font-semibold capitalize text-white">
+                <span class="min-w-0 max-w-full truncate font-semibold capitalize text-white">
                   {{ gameStore.localize(pokemon.names, gameStore.locale, pokemon.slug) }}
                 </span>
                 <span class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300">
-                  Slot {{ pokemon.slot }}
+                  {{ gameStore.locale === 'es' ? 'Ranura' : 'Slot' }} {{ pokemon.slot }}
                 </span>
               </NuxtLink>
             </div>
@@ -237,28 +276,5 @@ function pokemonCount(ability: AbilityListItem): number {
       </article>
     </div>
 
-    <nav
-      v-if="data && totalPages > 1"
-      class="mt-8 flex items-center justify-center gap-4"
-      :aria-label="gameStore.locale === 'es' ? 'Paginación' : 'Pagination'"
-    >
-      <button
-        type="button"
-        :disabled="currentPage <= 1"
-        class="rounded-lg border border-slate-700 bg-[#253259] px-4 py-2 hover:border-[#FFD700] disabled:opacity-40"
-        @click="currentPage--"
-      >
-        {{ gameStore.locale === 'es' ? 'Anterior' : 'Previous' }}
-      </button>
-      <span class="font-mono text-lg">{{ currentPage }} / {{ totalPages }}</span>
-      <button
-        type="button"
-        :disabled="currentPage >= totalPages"
-        class="rounded-lg border border-slate-700 bg-[#253259] px-4 py-2 hover:border-[#FFD700] disabled:opacity-40"
-        @click="currentPage++"
-      >
-        {{ gameStore.locale === 'es' ? 'Siguiente' : 'Next' }}
-      </button>
-    </nav>
   </section>
 </template>
