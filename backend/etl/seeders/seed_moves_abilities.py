@@ -80,7 +80,7 @@ def resolve_move_stats_at_vg(raw_move: dict[str, Any], target_vg: str, vg_to_gen
                 pp = past_value["pp"]
             if past_value["type"] is not None:
                 type_id = extract_id_from_url(past_value["type"]["url"])
-
+    
     return {
         "accuracy": accuracy,
         "power": power,
@@ -129,6 +129,9 @@ def seed_moves(session: Session, moves: list[dict[str, Any]]) -> set[int]:
         damage_class = move_data["damage_class"]["name"]
         introduced_generation_id = extract_id_from_url(move_data["generation"]["url"])
         move_stats = resolve_move_stats_at_vg(move_data, "emerald", vg_gen_map)
+        
+        if move_stats["type_id"] == 10002:
+            continue
         
         existing = session.get(Move, move_id)
         if existing:

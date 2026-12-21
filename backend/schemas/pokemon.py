@@ -64,6 +64,12 @@ class TypeEffectivenessItem(BaseModel):
     type: TypeRead
     multiplier: float
     
+class PokemonAbilityItem (BaseModel):
+    id: int
+    slug: str
+    names: dict[str, str]
+    slot: int
+    is_hidden: bool    
 
 class PokemonDetailResponse(BaseModel):
     id: int
@@ -75,6 +81,7 @@ class PokemonDetailResponse(BaseModel):
     height: float
     weight: float
     regional_dex_number: int | None
+    abilities: list[PokemonAbilityItem]
     flavor_text: dict[str, str] | None
     sprites: dict[str, str | None] | None
     types: list[TypeRead]

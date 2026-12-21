@@ -85,22 +85,6 @@ def seed_types(session: Session) -> list[dict[str, Any]]:
         session.add(Type(id=10001, slug=type_slug, names=type_names, introduced_generation_id=gen_id))
     
     types_added.append(unknown_type_data)
-    
-    # Insercion del tipo Movimiento Oscuro
-    shadow_type_data = fetch_json("https://pokeapi.co/api/v2/type/10002")
-    gen_id = extract_id_from_url(shadow_type_data["generation"]["url"])
-    type_slug = shadow_type_data["name"]
-    type_names = extract_bilingual(shadow_type_data["names"], "name")
-    
-    existing = session.get(Type, 10002)
-    if existing:
-        existing.slug = type_slug
-        existing.names = type_names
-        existing.introduced_generation_id = gen_id
-    else:
-        session.add(Type(id=10002, slug=type_slug, names=type_names, introduced_generation_id=gen_id))
-    
-    types_added.append(shadow_type_data)
         
     return types_added   
 

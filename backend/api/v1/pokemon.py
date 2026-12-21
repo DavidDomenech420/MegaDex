@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from api.deps import get_db
 from repositories import pokemon_repo
-from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListItem, PokemonSortField, PokemonStatsRead, SortOrder, TypeEffectivenessItem, TypeRead
+from schemas.pokemon import EvolutionStepRead, PaginatedPokemonResponse, PokemonAbilityItem, PokemonDetailResponse, PokemonListItem, PokemonSortField, PokemonStatsRead, SortOrder, TypeEffectivenessItem, TypeRead
 from services.type_calculator import compute_defensive_type_advantatge
 
 
@@ -126,6 +126,22 @@ def detail_pokemon(
         key=lambda pt: pt.slot
     )
     
+    abilities: list[PokemonAbilityItem] = []
+    for pa in pokemon.abilities:
+        if pa.version_group_id != game.version_group_id:
+            continue
+        abilities.append(
+            PokemonAbilityItem(
+                id=pa.ability_id,
+                slug=pa.ability.slug,
+                names=pa.ability.names,
+                slot=pa.slot,
+                is_hidden=pa.is_hidden
+            )
+        )
+    
+    abilities.sort(key=lambda item:item.slot)
+    
     all_types, factor_map = pokemon_repo.get_generation_types_and_efficacies(db, generation_id)
     defending_types_ids = [pt.type_id for pt in type_context]
     
@@ -177,6 +193,7 @@ def detail_pokemon(
         height=pokemon.height,
         weight=pokemon.weight,
         regional_dex_number=game_data.regional_dex_number,
+        abilities=abilities,
         flavor_text=game_data.flavor_text,
         sprites=game_data.sprites,
         types=[TypeRead.model_validate(pt.type) for pt in type_context],

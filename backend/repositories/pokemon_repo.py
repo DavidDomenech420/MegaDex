@@ -3,7 +3,7 @@ from sqlalchemy import asc, desc, func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from db.models.core import Game, Generation, Type, TypeEfficacy, VersionGroup
-from db.models.pokemon import Evolution, Pokemon, PokemonGameData, PokemonSpecies, PokemonStats, PokemonType
+from db.models.pokemon import Evolution, Pokemon, PokemonAbility, PokemonGameData, PokemonSpecies, PokemonStats, PokemonType
 
 def list_games(db: Session) -> list[Game]:
     query = (
@@ -114,7 +114,8 @@ def get_pokemon_detail_by_slug(db: Session, game: Game, pokemon_slug: str) -> Po
     query = select(Pokemon).options(
         joinedload(Pokemon.species),
         selectinload(Pokemon.game_data),
-        selectinload(Pokemon.types).joinedload(PokemonType.type)
+        selectinload(Pokemon.types).joinedload(PokemonType.type),
+        selectinload(Pokemon.abilities).joinedload(PokemonAbility.ability)
     ).where(
         Pokemon.slug == pokemon_slug,
         PokemonGameData.game_id == game.id
