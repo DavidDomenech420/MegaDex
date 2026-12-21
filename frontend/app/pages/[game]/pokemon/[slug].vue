@@ -119,6 +119,7 @@ const formattedWeight = computed(() =>
             </span>
           </div>
 
+          <!-- Zona de tipos del Pokemon -->
           <div class="flex flex-wrap gap-2">
             <TypeBadge
               v-for="t in pokemon.types"
@@ -127,10 +128,12 @@ const formattedWeight = computed(() =>
             />
           </div>
 
+          <!-- Descripcion de Pokedex -->
           <p v-if="flavorDescription" class="text-sm text-slate-200 leading-relaxed bg-[#182039]/60 p-3.5 rounded-xl border border-slate-700/40">
             {{ flavorDescription }}
           </p>
 
+          <!-- Zona de Altura y Peso -->
           <div class="flex gap-6 text-sm pt-1">
             <div>
               <span class="text-slate-400 block text-xs uppercase">
@@ -145,6 +148,32 @@ const formattedWeight = computed(() =>
               <span class="font-mono font-bold text-white">{{ formattedWeight }}</span>
             </div>
           </div>
+
+          <!-- Zona de Habilidades -->
+        <div v-if="pokemon.abilities?.length" class="pt-1">
+          <span class="text-slate-400 block text-xs uppercase mb-1.5">
+            {{ gameStore.locale === 'es' ? 'Habilidades' : 'Abilities' }}
+          </span>
+          <div class="flex flex-wrap gap-2">
+            <NuxtLink
+              v-for="ability in pokemon.abilities"
+              :key="`${ability.id}-${ability.slot}`"
+              :to="{
+                path: `/${gameStore.currentGameSlug}/abilities`,
+                query: { search: gameStore.localize(ability.names, gameStore.locale, ability.slug) },
+              }"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-semibold bg-[#182039] text-white border border-slate-700/60 hover:border-[#FFD700] hover:text-[#FFD700] transition"
+            >
+              <span>{{ gameStore.localize(ability.names, gameStore.locale, ability.slug) }}</span>
+              <span
+                v-if="ability.is_hidden"
+                class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#FFD700]/20 text-[#FFD700]"
+              >
+                {{ gameStore.locale === 'es' ? 'Oculta' : 'Hidden' }}
+              </span>
+            </NuxtLink>
+          </div>
+        </div>
         </div>
       </div>
 

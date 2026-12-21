@@ -2,12 +2,18 @@
 import { useGameStore } from '~/stores/gameContext'
 import type { AbilityListParams, AbilityListItem } from '~/types/abilities'
 
+
+const route = useRoute()
+const initialSearch = typeof route.query.search === 'string'
+  ? route.query.search
+  : ''
 const gameStore = useGameStore()
-const searchInput = ref('')
-const debouncedSearch = ref('')
+const searchInput = ref(initialSearch)
+const debouncedSearch = ref(initialSearch)
 const currentPage = ref(1)
-const pageSize = 12
+const pageSize = 6
 const expandedAbilityIds = ref(new Set<number>())
+const router = useRouter()
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined
 watch(searchInput, (newValue) => {
@@ -18,6 +24,17 @@ watch(searchInput, (newValue) => {
     debouncedSearch.value = newValue.trim()
   }, 300)
 })
+
+watch(
+  () => route.query.search,
+  (newSearch) => {
+    const value = typeof newSearch === 'string' ? newSearch : ''
+    if (value !== searchInput.value) {
+      searchInput.value = value
+      currentPage.value = 0
+    }
+  },
+)
 
 onBeforeUnmount(() => clearTimeout(debounceTimer))
 
@@ -41,6 +58,9 @@ function clearSearch() {
   debouncedSearch.value = ''
   currentPage.value = 1
   expandedAbilityIds.value = new Set()
+  if (route.query.search) {
+    router.replace({ query: { ...route.query, search: undefined } })
+  }
 }
 
 function toggleAbility(abilityId: number) {
@@ -171,7 +191,7 @@ function goToPage(page: number) {
         : 'No abilities match this search.' }}
     </div>
 
-    <div v-else-if="data" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else-if="data" class="grid grid-cols-1 gap-5 sm:grid-cols-1 lg:grid-cols-1">
       <article
         v-for="ability in data.items"
         :key="ability.id"

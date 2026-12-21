@@ -50,6 +50,14 @@ export interface TypeEffectivenessItem {
     multiplier: number
 }
 
+export interface PokemonAbilityItem {
+    id: number
+    slug: string
+    names: LocalizedMap
+    slot: number
+    is_hidden: boolean  
+}
+
 export interface PokemonDetailResponse {
     id: number
     species_id: number
@@ -60,6 +68,7 @@ export interface PokemonDetailResponse {
     height: number
     weight: number
     regional_dex_number: number | null
+    abilities: PokemonAbilityItem[]
     flavor_text: LocalizedMap | null
     sprites: Record<string, string | null> | null
     types: TypeRead[]
