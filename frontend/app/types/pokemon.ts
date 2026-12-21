@@ -1,6 +1,7 @@
 export type LocaleCode = 'es' | 'en'
 export type LocalizedMap = Record<string, string>
 
+
 export interface TypeRead {
     id: number
     slug: string
@@ -83,4 +84,21 @@ export interface PokemonListParams {
     only_reg_dex?: boolean
     limit?: number
     offset?: number
+}
+
+export interface PokemonMoveItem {
+    id: number
+    slug: string
+    names: LocalizedMap
+    type: TypeRead
+    damage_class: DamageClass
+    level_learned_at: number
+    machine_number: string | null
+}
+
+export interface PokemonMovesResponse {
+    'level-up': PokemonMoveItem[]
+    machine: PokemonMoveItem[]
+    tutor: PokemonMoveItem[]
+    egg: PokemonMoveItem[]
 }

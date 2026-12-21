@@ -77,7 +77,7 @@ class PokemonMoveItem (BaseModel):
     slug: str
     names: dict[str, str]
     type: TypeRead
-    damage:DamageClass
+    damage_class:DamageClass
     level_learned_at: int
     machine_number: str | None
 

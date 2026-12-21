@@ -247,7 +247,7 @@ def list_pokemon_moves(
             slug=entry.move.slug,
             names=entry.move.names,
             type=TypeRead.model_validate(entry.move.type),
-            damage=entry.move.damage_class,
+            damage_class=entry.move.damage_class,
             level_learned_at=entry.level_learned_at,
             machine_number=machine_number
         )
