@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from "vue";
 import { useGameStore } from "~/stores/gameContext";
 import type { GameRead } from "~/types/game";
-import type { TypeRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams, PokemonMovesResponse } from "~/types/pokemon";
+import type { TypeChartResponse, TypeRead, PaginatedPokemonResponse, PokemonDetailResponse, PokemonListParams, PokemonMovesResponse } from "~/types/pokemon";
 import type { AbilityListParams, PaginatedAbilityResponse } from "~/types/abilities";
 
 export function useMegaDexApi() {
@@ -34,6 +34,15 @@ export function useMegaDexApi() {
             {
                 watch: [() => store.currentGameSlug]
             }
+        )
+    }
+
+    function useTypeChart() {
+        return useFetch<TypeChartResponse>(
+            () => `${baseURL}/games/${store.currentGameSlug}/type-chart`,
+            {
+                watch: [() => store.currentGameSlug],
+            },
         )
     }
 
@@ -81,5 +90,5 @@ export function useMegaDexApi() {
         )
     }
 
-    return {usePokemonsList, usePokemonDetail, useTypeList, getGames, useMovesList, useMoveDetail, useAbilitiesList, usePokemonMoves}
+    return {usePokemonsList, usePokemonDetail, useTypeList, useTypeChart, getGames, useMovesList, useMoveDetail, useAbilitiesList, usePokemonMoves}
 }

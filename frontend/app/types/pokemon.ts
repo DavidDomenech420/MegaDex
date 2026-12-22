@@ -8,6 +8,11 @@ export interface TypeRead {
     names: LocalizedMap
 }
 
+export interface TypeChartResponse {
+    types: TypeRead[]
+    matrix: Record<string, Record<string, number>>
+}
+
 export interface PokemonListItem {
     id: number
     species_id: number

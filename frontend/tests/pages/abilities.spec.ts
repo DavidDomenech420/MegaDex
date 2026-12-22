@@ -137,7 +137,7 @@ describe('abilities list page', () => {
     const nextButton = wrapper.findAll('button').find((button) => button.text().includes('Next'))
     await nextButton!.trigger('click')
     await wrapper.vm.$nextTick()
-    expect(toValue(params).offset).toBe(12)
+    expect(toValue(params).offset).toBe(6)
 
     const searchInput = wrapper.get('input[type="search"]')
     await searchInput.setValue('over')

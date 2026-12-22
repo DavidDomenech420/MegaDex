@@ -73,8 +73,8 @@ const navSections = computed<NavSection[]>(() => {
       key: 'type_chart',
       label: { 'es': 'Tabla de tipos', 'en': 'Type Chart' },
       icon: '📊',
-      to: `/${slug}/region`,
-      enabled: false,
+      to: `/${slug}/type-chart`,
+      enabled: true,
     },
     {
       key: 'items',

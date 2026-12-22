@@ -46,7 +46,7 @@ const sections = computed<SectionCard[]>(() => {
       label: { 'es': 'Tabla de tipos', 'en': 'Type Chart' },
       icon: '📊',
       to: `/${slug}/region`,
-      enabled: false,
+      enabled: true,
     },
     {
       key: 'items',

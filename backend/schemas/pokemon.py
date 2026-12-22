@@ -106,3 +106,9 @@ class PokemonMoveResponse (BaseModel):
     machine: list[PokemonMoveItem] = Field(default_factory=list)
     tutor: list[PokemonMoveItem] = Field(default_factory=list)
     egg: list[PokemonMoveItem] = Field(default_factory=list)
+    
+class TypeChartResponse (BaseModel):
+    types: list[TypeRead]
+    
+    # attck_id -> def_id, mult
+    matrix: dict[str, dict[str, float]]
