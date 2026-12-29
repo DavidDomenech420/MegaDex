@@ -19,5 +19,6 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 class Base(DeclarativeBase):
     type_annotation_map = {
         dict[str, Any]: JSONB,
-        dict[str, str]: JSONB
+        dict[str, str]: JSONB,
+        list[str]: JSONB
     }

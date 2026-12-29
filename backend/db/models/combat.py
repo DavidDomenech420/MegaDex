@@ -8,6 +8,7 @@ from db.database import Base
 if TYPE_CHECKING:
     from db.models.core import Type, VersionGroup
     from db.models.pokemon import Pokemon, PokemonAbility
+    from db.models.item import Item
 
 class Move(Base):
     __tablename__ = "moves"
@@ -64,10 +65,12 @@ class Machine(Base):
     move_id: Mapped[int] = mapped_column(ForeignKey("moves.id", ondelete="CASCADE"), index=True)
     machine_number: Mapped[str] = mapped_column(String(20)) # Ej: "TM26" o "HM03"
     is_hm: Mapped[bool] = mapped_column(Boolean, default=False)
-    
+    item_id: Mapped[int | None] = mapped_column(ForeignKey("items.id", ondelete="SET NULL"), nullable=True, index=True)
+   
     # Relaciones
     version_group: Mapped["VersionGroup"] = relationship(back_populates="machines")
     move: Mapped["Move"] = relationship(back_populates="machines")
+    item: Mapped["Item"] = relationship(back_populates="machines")
     
     # Restricciones
     __table_args__ = (

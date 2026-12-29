@@ -1,13 +1,14 @@
-from typing import Any
+from typing import Any, TYPE_CHECKING
 from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from typing import TYPE_CHECKING
 
 from db.database import Base
 
 if TYPE_CHECKING:
     from db.models.combat import Ability, Learnset
     from db.models.core import Type, VersionGroup
+    from db.models.location import WildEncounter
+    
 
 class PokemonSpecies(Base):
     __tablename__ = "pokemon_species"
@@ -46,6 +47,7 @@ class Pokemon(Base):
     game_data: Mapped[list["PokemonGameData"]] = relationship(back_populates="pokemon")
     learnsets: Mapped[list["Learnset"]] = relationship(back_populates="pokemon")
     abilities: Mapped[list["PokemonAbility"]] = relationship(back_populates="pokemon")
+    wild_encounters: Mapped[list["WildEncounter"]] = relationship(back_populates="pokemon")
 
 class PokemonStats(Base):
     __tablename__ = "pokemon_stats"
