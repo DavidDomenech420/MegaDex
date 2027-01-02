@@ -1,0 +1,32 @@
+[
+  {
+    "game": "emerald",
+    "location": "littleroot-town",
+    "item": "potion",
+    "is_hidden": false,
+    "notes": {
+      "es": "En el PC de tu habitación al empezar la aventura.",
+      "en": "Inside your bedroom PC at the start of the game."
+    }
+  },
+  {
+    "game": "emerald",
+    "location": "hoenn-route-102",
+    "item": "potion",
+    "is_hidden": true,
+    "notes": {
+      "es": "Cerca de la entrada oeste, tras el primer entrenador.",
+      "en": "Near the western entrance, past the first trainer."
+    }
+  },
+  {
+    "game": "emerald",
+    "location": "hoenn-route-102",
+    "item": "oran-berry",
+    "is_hidden": false,
+    "notes": {
+      "es": "Árbol de bayas en la parte norte de la ruta.",
+      "en": "Berry tree on the northern side of the route."
+    }
+  }
+]
