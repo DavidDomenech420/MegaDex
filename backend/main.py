@@ -9,6 +9,7 @@ from api.v1.pokemon import router as pokemon_router
 from api.v1.games import router as games_router
 from api.v1.moves import router as move_router
 from api.v1.abilities import router as ability_router
+from api.v1.items import router as item_router
 
 app = FastAPI(title="MegaDex API", version="0.1.0")
 raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
@@ -26,6 +27,7 @@ app.include_router(pokemon_router, prefix="/api/v1")
 app.include_router(games_router, prefix="/api/v1")
 app.include_router(move_router, prefix="/api/v1")
 app.include_router(ability_router, prefix="/api/v1")
+app.include_router(item_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["System"])
