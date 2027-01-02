@@ -67,7 +67,7 @@ class WildEncounter(Base):
     
     # Restricciones
     __table_args__ = (
-        UniqueConstraint("game_id", "location_area_id", "pokemon_id", "method", "min_level", "max_level", name="uq_locarea_pokemon_game"),
+        UniqueConstraint("game_id", "location_area_id", "pokemon_id", "method", name="uq_locarea_pokemon_game"),
     )
 
 class LocationItem(Base):
