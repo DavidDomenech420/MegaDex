@@ -5,6 +5,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 
 from db.database import Base
+from db.models.core import Game
 
 if TYPE_CHECKING:
     from db.models.core import VersionGroup
@@ -49,7 +50,7 @@ class WildEncounter(Base):
     __tablename__ = "wild_encounters"
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    version_group_id: Mapped[int] = mapped_column(ForeignKey("version_groups.id", ondelete="RESTRICT"), index=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("games.id", ondelete="RESTRICT"), index=True)
     location_area_id: Mapped[int] = mapped_column(ForeignKey("location_areas.id", ondelete="RESTRICT"), index=True)
     pokemon_id: Mapped[int] = mapped_column(ForeignKey("pokemons.id", ondelete="CASCADE"), index=True)
     
@@ -62,18 +63,18 @@ class WildEncounter(Base):
     # Relaciones
     location_area: Mapped["LocationArea"] = relationship(back_populates="wild_encounters")
     pokemon: Mapped["Pokemon"] = relationship(back_populates="wild_encounters")
-    version_group: Mapped["VersionGroup"] = relationship()
+    game: Mapped["Game"] = relationship()
     
     # Restricciones
     __table_args__ = (
-        UniqueConstraint("version_group_id", "location_area_id", "pokemon_id", "method", "min_level", "max_level", name="uq_locarea_pokemon_vg"),
+        UniqueConstraint("game_id", "location_area_id", "pokemon_id", "method", "min_level", "max_level", name="uq_locarea_pokemon_game"),
     )
 
 class LocationItem(Base):
     __tablename__ = "location_items"
     
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    version_group_id: Mapped[int] = mapped_column(ForeignKey("version_groups.id", ondelete="RESTRICT"), index=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("games.id", ondelete="RESTRICT"), index=True)
     location_id: Mapped[int] = mapped_column(ForeignKey("locations.id", ondelete="RESTRICT"), index=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id", ondelete="CASCADE"), index=True)
     
@@ -83,9 +84,9 @@ class LocationItem(Base):
     # Relaciones
     item: Mapped["Item"] = relationship(back_populates="location_items")
     location: Mapped["Location"] = relationship(back_populates="location_items")
-    version_group: Mapped["VersionGroup"] = relationship()
+    game: Mapped["Game"] = relationship()
     
     # Restricciones
     __table_args__ = (
-        UniqueConstraint("version_group_id", "location_id", "item_id", name="uq_location_item_vg"),
+        UniqueConstraint("game_id", "location_id", "item_id", name="uq_location_item_game"),
     )
